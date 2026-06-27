@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Owl Intelligence Bureau</title>
+<style>
+/* ── DESIGN TOKENS ─────────────────────────────────────────────── */
+:root {
+  /* Bureau palette — warm candlelit wood office */
+  --night:       #141008;
+  --wood-dark:   #1E1409;
+  --wood:        #2A1C0F;
+  --wood-light:  #3D2A18;
+  --shelf:       #4A3520;
+  --rim:         #5C4530;
+  --rim-light:   #7A6040;
+  --candle:      #C8963C;
+  --candle-hi:   #E8B850;
+  --paper:       #F0E2C0;
+  --paper-dim:   #D4C49A;
+  --paper-dark:  #B0A070;
+  --ink:         #1A1208;
+  --ink-mid:     #3A2E1C;
+
+  /* Owl accent colours */
+  --mem-hue:     #8060C0;  /* violet — Memory */
+  --mem-glow:    #A88CE0;
+  --mem-bg:      rgba(96,72,180,0.12);
+  --sea-hue:     #2060A0;  /* deep blue — Search */
+  --sea-glow:    #4A90D0;
+  --sea-bg:      rgba(32,96,160,0.12);
+  --res-hue:     #246040;  /* forest — Research */
+  --res-glow:    #3A9060;
+  --res-bg:      rgba(36,96,64,0.12);
+
+  /* Status */
+  --good:        #2E7A50;
+  --good-light:  #50B878;
+  --warn:        #A06020;
+  --warn-light:  #D08030;
+  --bad:         #8A2820;
+  --bad-light:   #C04040;
+
+  /* Text */
+  --t-bright:    #F0E2C0;
+  --t-mid:       #B09870;
+  --t-dim:       #7A6848;
+  --t-ghost:     #4A3C28;
+}
+
+/* ── RESET ─────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%; width: 100%; overflow: hidden;
+  background: var(--night);
+  font-family: system-ui, -apple-system, sans-serif;
+  color: var(--t-bright);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── SCREENS ───────────────────────────────────────────────────── */
+.screen { display: none; position: fixed; inset: 0; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ════════════════════════════════════════════════════════════════
+   START SCREEN
+════════════════════════════════════════════════════════════════ */
+#scr-start {
+  align-items: center; justify-content: center;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 35%, #2A1C0F 0%, #141008 100%);
+  overflow-y: auto;
+  padding: 1.5rem;
+}
+
+.start-stars {
+  position: fixed; inset: 0; pointer-events: none; overflow: hidden;
+}
+.star {
+  position: absolute; border-radius: 50%;
+  background: var(--candle-hi);
+  animation: startwink var(--d, 3s) ease-in-out infinite var(--delay, 0s);
+}
+@keyframes startwink {
+  0%,100% { opacity: var(--lo, 0.2); transform: scale(1); }
+  50% { opacity: var(--hi, 0.7); transform: scale(1.4); }
+}
+
+.start-wrap {
+  position: relative; z-index: 2;
+  max-width: 560px; width: 100%;
+  display: flex; flex-direction: column; align-items: center;
+}
+
+.start-nameplate {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.6rem, 5vw, 2.8rem);
+  color: var(--candle-hi);
+  letter-spacing: 0.08em;
+  text-align: center;
+  line-height: 1.15;
+  margin-bottom: 0.2rem;
+  text-shadow: 0 0 40px rgba(200,150,60,0.5);
+}
+.start-sub {
+  font-size: 0.72rem;
+  color: var(--t-dim);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.start-scene {
+  font-size: clamp(3rem, 10vw, 5rem);
+  margin-bottom: 1.5rem;
+  animation: sceneFloat 4s ease-in-out infinite;
+  filter: drop-shadow(0 0 24px rgba(200,150,60,0.4));
+}
+@keyframes sceneFloat {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.start-card {
+  background: var(--wood);
+  border: 1px solid var(--rim);
+  border-radius: 14px;
+  padding: 1.4rem 1.6rem;
+  margin-bottom: 1.5rem;
+  line-height: 1.75;
+  font-size: 0.9rem;
+  color: var(--paper-dim);
+}
+.start-card strong { color: var(--candle-hi); }
+
+.owl-intro-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.8rem;
+  width: 100%;
+}
+.owl-intro-tile {
+  background: var(--wood);
+  border: 1.5px solid var(--rim);
+  border-radius: 12px;
+  padding: 0.9rem 0.7rem;
+  text-align: center;
+}
+.owl-intro-tile.m { border-top: 3px solid var(--mem-hue); }
+.owl-intro-tile.s { border-top: 3px solid var(--sea-hue); }
+.owl-intro-tile.r { border-top: 3px solid var(--res-hue); }
+
+.oit-emoji { font-size: 1.8rem; margin-bottom: 0.35rem; }
+.oit-name { font-size: 0.72rem; font-weight: 700; margin-bottom: 0.3rem; letter-spacing: 0.04em; }
+.owl-intro-tile.m .oit-name { color: var(--mem-glow); }
+.owl-intro-tile.s .oit-name { color: var(--sea-glow); }
+.owl-intro-tile.r .oit-name { color: var(--res-glow); }
+.oit-desc { font-size: 0.65rem; color: var(--t-dim); line-height: 1.45; }
+
+.btn-open {
+  background: linear-gradient(135deg, var(--candle), var(--candle-hi));
+  color: var(--ink);
+  border: none;
+  padding: 0.95rem 3rem;
+  font-size: 1rem;
+  font-family: Georgia, serif;
+  font-weight: bold;
+  border-radius: 50px;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  box-shadow: 0 4px 28px rgba(200,150,60,0.4);
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+.btn-open:hover { transform: translateY(-3px); box-shadow: 0 8px 36px rgba(200,150,60,0.6); }
+.btn-open:active { transform: translateY(0); }
+
+/* ════════════════════════════════════════════════════════════════
+   GAME SCREEN
+════════════════════════════════════════════════════════════════ */
+#scr-game { flex-direction: column; background: var(--wood-dark); overflow: hidden; }
+
+/* ── TOPBAR ─ */
+.topbar {
+  display: flex; align-items: center; gap: 0.6rem;
+  background: var(--night);
+  border-bottom: 2px solid var(--rim);
+  padding: 0.5rem 0.85rem;
+  flex-shrink: 0; flex-wrap: wrap;
+}
+.tb-bureau {
+  font-family: Georgia, serif;
+  font-size: 0.95rem;
+  color: var(--candle-hi);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  margin-right: 0.3rem;
+}
+.tb-chip {
+  background: var(--wood);
+  border: 1px solid var(--rim);
+  border-radius: 20px;
+  padding: 0.22rem 0.75rem;
+  font-size: 0.74rem;
+  color: var(--t-mid);
+  white-space: nowrap;
+  display: flex; align-items: center; gap: 0.35rem;
+}
+.tb-chip b { color: var(--t-bright); }
+.tb-chip.coins b { color: var(--res-glow); }
+
+.tb-rep {
+  display: flex; align-items: center; gap: 0.5rem;
+  flex: 1; min-width: 130px; max-width: 240px;
+  background: var(--wood);
+  border: 1px solid var(--rim);
+  border-radius: 20px;
+  padding: 0.22rem 0.75rem;
+}
+.tb-rep-label { font-size: 0.68rem; color: var(--t-dim); white-space: nowrap; }
+.rep-track { flex: 1; height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+.rep-bar { height: 100%; background: linear-gradient(90deg, var(--candle), var(--candle-hi)); border-radius: 3px; transition: width 0.6s ease; }
+.rep-num { font-size: 0.74rem; color: var(--candle-hi); font-weight: 700; min-width: 22px; text-align: right; }
+
+.tb-nextday {
+  margin-left: auto;
+  background: var(--wood-light);
+  border: 1.5px solid var(--rim-light);
+  color: var(--t-mid);
+  padding: 0.32rem 0.9rem;
+  border-radius: 20px;
+  font-size: 0.74rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s;
+}
+.tb-nextday:hover { border-color: var(--candle); color: var(--candle-hi); }
+.tb-nextday:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── MAIN 2-COL ─ */
+.game-body {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  flex: 1; min-height: 0; overflow: hidden;
+}
+
+/* ── LEFT: BUREAU DESK ─ */
+.bureau-left {
+  display: flex; flex-direction: column;
+  border-right: 2px solid var(--rim);
+  overflow: hidden;
+  background: var(--wood-dark);
+}
+
+.inbox-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.55rem 0.85rem;
+  background: var(--night);
+  border-bottom: 1px solid var(--rim);
+  flex-shrink: 0;
+}
+.inbox-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--t-dim);
+}
+.inbox-pending {
+  font-size: 0.72rem;
+  color: var(--candle);
+  font-weight: 600;
+}
+
+/* request slips */
+.slips-scroll {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  padding: 0.65rem;
+  display: flex; flex-direction: column; gap: 0.6rem;
+}
+.slips-scroll::-webkit-scrollbar { width: 5px; }
+.slips-scroll::-webkit-scrollbar-track { background: transparent; }
+.slips-scroll::-webkit-scrollbar-thumb { background: var(--rim); border-radius: 3px; }
+
+.slip {
+  background: var(--paper);
+  border-radius: 9px;
+  padding: 0.85rem 0.9rem;
+  cursor: grab;
+  position: relative;
+  transition: box-shadow 0.15s, transform 0.15s;
+  border-left: 4px solid transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.slip:hover {
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  transform: translateX(3px);
+}
+.slip:active { cursor: grabbing; }
+.slip.dragging-src { opacity: 0.4; transform: rotate(1.5deg); }
+
+.slip.stamp-new   { border-left-color: var(--bad-light); }
+.slip.stamp-today { border-left-color: var(--warn-light); }
+.slip.stamp-old   { border-left-color: var(--paper-dark); }
+
+.slip.done { opacity: 0.55; cursor: default; }
+.slip.done:hover { transform: none; box-shadow: none; }
+.slip.pending-research { opacity: 0.75; cursor: default; }
+
+.slip-header {
+  display: flex; gap: 0.65rem; align-items: flex-start;
+  margin-bottom: 0.5rem;
+}
+.slip-avatar { font-size: 1.4rem; flex-shrink: 0; line-height: 1; margin-top: 1px; }
+.slip-meta { flex: 1; }
+.slip-name { font-size: 0.76rem; font-weight: 700; color: var(--ink); }
+.slip-role { font-size: 0.62rem; color: #5A4A32; margin-top: 0.1rem; }
+
+.slip-stamp {
+  font-size: 0.58rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 6px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  display: inline-block;
+  margin-top: 0.25rem;
+}
+.stamp-new   .slip-stamp { background: rgba(160,40,32,0.18); color: #A03028; border: 1px solid rgba(160,40,32,0.3); }
+.stamp-today .slip-stamp { background: rgba(160,100,32,0.15); color: #8A6020; border: 1px solid rgba(160,100,32,0.25); }
+.stamp-old   .slip-stamp { background: rgba(90,80,60,0.12); color: #6A5A3C; border: 1px solid rgba(90,80,60,0.2); }
+
+.slip-body {
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--ink-mid);
+  margin-bottom: 0.5rem;
+}
+
+.slip-footer {
+  display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;
+}
+.slip-tag {
+  font-size: 0.58rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 6px;
+  background: rgba(60,50,35,0.1);
+  color: #6A5A3C;
+  border: 1px solid rgba(60,50,35,0.18);
+}
+.slip-dots { margin-left: auto; font-size: 0.7rem; color: var(--paper-dark); letter-spacing: 0.1em; }
+
+/* slip outcome badge */
+.slip-outcome {
+  margin-top: 0.55rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 7px;
+  font-size: 0.73rem;
+  line-height: 1.45;
+  font-style: italic;
+}
+.slip-outcome.good { background: rgba(46,122,80,0.12); border: 1px solid rgba(46,122,80,0.3); color: #2A6040; }
+.slip-outcome.ok   { background: rgba(160,100,32,0.1);  border: 1px solid rgba(160,100,32,0.25); color: #7A5020; }
+.slip-outcome.bad  { background: rgba(138,40,32,0.1);   border: 1px solid rgba(138,40,32,0.25); color: #8A3028; }
+.slip-outcome.wait { background: rgba(80,60,35,0.1);    border: 1px solid rgba(80,60,35,0.2);   color: #6A5030; }
+
+/* ── LOG STRIP ─ */
+.log-strip {
+  border-top: 2px solid var(--rim);
+  background: var(--night);
+  max-height: 108px; overflow-y: auto; flex-shrink: 0;
+  padding: 0.4rem 0.7rem;
+  display: flex; flex-direction: column; gap: 0.28rem;
+}
+.log-strip::-webkit-scrollbar { width: 3px; }
+.log-strip::-webkit-scrollbar-thumb { background: var(--rim); border-radius: 2px; }
+
+.log-line {
+  font-size: 0.7rem; line-height: 1.35;
+  padding: 0.28rem 0.5rem;
+  border-radius: 5px;
+  border-left: 3px solid transparent;
+}
+.log-line.sys  { color: var(--t-ghost); font-style: italic; border-left-color: var(--rim); }
+.log-line.good { color: var(--good-light); border-left-color: var(--good); }
+.log-line.ok   { color: var(--warn-light); border-left-color: var(--warn); }
+.log-line.bad  { color: var(--bad-light);  border-left-color: var(--bad); }
+
+/* ── RIGHT: OWL STATIONS ─ */
+.bureau-right {
+  display: flex; flex-direction: column;
+  background: var(--wood);
+  overflow: hidden;
+}
+
+.stations-header {
+  padding: 0.5rem 0.8rem;
+  background: var(--night);
+  border-bottom: 1px solid var(--rim);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--t-ghost);
+  flex-shrink: 0;
+}
+
+.owl-stations { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+.owl-stations::-webkit-scrollbar { width: 4px; }
+.owl-stations::-webkit-scrollbar-thumb { background: var(--rim); border-radius: 2px; }
+
+/* Each owl station */
+.station {
+  border-bottom: 2px solid var(--rim);
+  padding: 0.8rem 0.75rem;
+  display: flex; flex-direction: column; gap: 0.55rem;
+  flex: 1; min-height: 0;
+  position: relative;
+  transition: background 0.2s;
+}
+.station:last-child { border-bottom: none; }
+
+.station.mem { border-left: 4px solid var(--mem-hue); }
+.station.sea { border-left: 4px solid var(--sea-hue); }
+.station.res { border-left: 4px solid var(--res-hue); }
+
+.station.drag-over { background: rgba(255,255,255,0.04); }
+.station.drag-over.mem { background: var(--mem-bg); }
+.station.drag-over.sea { background: var(--sea-bg); }
+.station.drag-over.res { background: var(--res-bg); }
+
+.stn-head { display: flex; align-items: flex-start; gap: 0.6rem; }
+
+.stn-owl {
+  font-size: 1.7rem; flex-shrink: 0;
+  position: relative;
+}
+.stn-owl-inner {
+  display: block;
+  transition: transform 0.3s;
+}
+.station:not(.busy) .stn-owl-inner { animation: owlidle 3.5s ease-in-out infinite; }
+@keyframes owlidle {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  30% { transform: translateY(-3px) rotate(-2deg); }
+  60% { transform: translateY(0) rotate(1deg); }
+}
+.station.busy .stn-owl-inner { animation: owlbusy 0.8s ease-in-out infinite; }
+@keyframes owlbusy {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+.stn-glow {
+  position: absolute; inset: -4px; border-radius: 50%;
+  animation: glowpulse 2.5s ease-in-out infinite;
+}
+.station.mem .stn-glow { box-shadow: 0 0 10px 3px rgba(128,96,192,0.5); }
+.station.sea .stn-glow { box-shadow: 0 0 10px 3px rgba(32,96,160,0.5); }
+.station.res .stn-glow { box-shadow: 0 0 10px 3px rgba(36,96,64,0.5); }
+.station.busy .stn-glow { animation-duration: 0.6s; }
+@keyframes glowpulse { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+.stn-info { flex: 1; }
+.stn-name { font-size: 0.8rem; font-weight: 700; margin-bottom: 0.15rem; }
+.station.mem .stn-name { color: var(--mem-glow); }
+.station.sea .stn-name { color: var(--sea-glow); }
+.station.res .stn-name { color: var(--res-glow); }
+
+.stn-trait { font-size: 0.62rem; color: var(--t-dim); line-height: 1.4; }
+.stn-cost { font-size: 0.62rem; text-align: right; flex-shrink: 0; }
+.cost-free { color: var(--res-glow); }
+.cost-mid  { color: var(--warn-light); }
+.cost-hi   { color: var(--bad-light); }
+
+/* drop zone */
+.stn-dropzone {
+  border: 2px dashed rgba(255,255,255,0.1);
+  border-radius: 9px;
+  min-height: 52px;
+  flex: 1;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.68rem; color: var(--t-ghost);
+  transition: all 0.2s;
+  position: relative; overflow: hidden;
+}
+.station.drag-over .stn-dropzone {
+  border-style: solid;
+  color: var(--candle);
+}
+.station.mem.drag-over .stn-dropzone { border-color: var(--mem-glow); color: var(--mem-glow); }
+.station.sea.drag-over .stn-dropzone { border-color: var(--sea-glow); color: var(--sea-glow); }
+.station.res.drag-over .stn-dropzone { border-color: var(--res-glow); color: var(--res-glow); }
+
+.stn-dropzone .drop-hint { pointer-events: none; }
+
+/* busy task display inside drop zone */
+.stn-busy-card {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  justify-content: center; padding: 0.6rem 0.75rem;
+  background: rgba(0,0,0,0.15);
+}
+.busy-pulse-row { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem; }
+.busy-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--candle);
+  animation: bdot 1s ease-in-out infinite;
+}
+@keyframes bdot { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+.busy-working { font-size: 0.62rem; color: var(--candle); }
+.busy-task-name { font-size: 0.7rem; color: var(--t-bright); line-height: 1.35; margin-bottom: 0.2rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.busy-note { font-size: 0.6rem; color: var(--t-dim); }
+
+/* town ticker */
+.town-ticker {
+  border-top: 2px solid var(--rim);
+  background: var(--night);
+  padding: 0.4rem 0.8rem;
+  flex-shrink: 0;
+  display: flex; align-items: center; gap: 0.5rem;
+  overflow: hidden;
+}
+.ticker-eyebrow { font-size: 0.6rem; color: var(--candle); font-weight: 700; white-space: nowrap; letter-spacing: 0.06em; }
+.ticker-msg { font-size: 0.67rem; color: var(--t-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ════════════════════════════════════════════════════════════════
+   SEARCH OWL OVERLAY — you see sources appear, then choose
+════════════════════════════════════════════════════════════════ */
+.overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(10,8,4,0.85);
+  align-items: center; justify-content: center;
+  padding: 1rem;
+}
+.overlay.open { display: flex; }
+
+.search-window {
+  background: var(--wood-dark);
+  border: 2px solid var(--sea-hue);
+  border-radius: 16px;
+  padding: 1.3rem 1.4rem;
+  max-width: 420px; width: 100%;
+  box-shadow: 0 0 60px rgba(32,96,160,0.3);
+  animation: popIn 0.2s ease;
+}
+@keyframes popIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.sw-header {
+  display: flex; align-items: center; gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+.sw-spinner {
+  width: 14px; height: 14px; flex-shrink: 0;
+  border: 2px solid rgba(74,144,208,0.3);
+  border-top-color: var(--sea-glow);
+  border-radius: 50%;
+  animation: spin 0.65s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.sw-title { font-size: 0.84rem; color: var(--sea-glow); }
+.sw-title b { color: var(--t-bright); }
+
+.sw-sources { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.85rem; min-height: 40px; }
+
+.src-row {
+  background: var(--wood);
+  border: 1.5px solid var(--rim);
+  border-radius: 9px;
+  padding: 0.5rem 0.65rem;
+  display: flex; align-items: center; gap: 0.55rem;
+  animation: slideIn 0.35s ease;
+}
+@keyframes slideIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.src-ico { font-size: 1rem; flex-shrink: 0; }
+.src-text { flex: 1; overflow: hidden; }
+.src-name { font-size: 0.73rem; color: var(--t-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.src-url  { font-size: 0.6rem; color: var(--t-ghost); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.src-badge { font-size: 0.6rem; padding: 0.12rem 0.45rem; border-radius: 6px; flex-shrink: 0; font-weight: 600; }
+.badge-strong { background: rgba(46,122,80,0.22);  color: var(--good-light); }
+.badge-weak   { background: rgba(138,40,32,0.2);   color: var(--bad-light); }
+.badge-old    { background: rgba(160,100,32,0.18); color: var(--warn-light); }
+
+.sw-question {
+  font-size: 0.82rem; color: var(--paper-dim); line-height: 1.55;
+  margin-bottom: 0.8rem;
+  padding: 0.65rem 0.75rem;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--rim);
+  border-radius: 8px;
+}
+
+.sw-actions { display: flex; flex-direction: column; gap: 0.45rem; }
+.sw-btn {
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  border: 1.5px solid;
+  cursor: pointer;
+  font-size: 0.8rem;
+  text-align: left;
+  transition: background 0.15s;
+  display: flex; align-items: center; gap: 0.5rem;
+  background: transparent;
+}
+.sw-btn.use-src {
+  border-color: rgba(74,144,208,0.5);
+  color: var(--sea-glow);
+}
+.sw-btn.use-src:hover { background: rgba(32,96,160,0.15); border-color: var(--sea-glow); }
+.sw-btn.skip-src {
+  border-color: var(--rim);
+  color: var(--t-dim);
+}
+.sw-btn.skip-src:hover { border-color: var(--rim-light); color: var(--t-mid); }
+.sw-btn-badge { font-size: 0.62rem; padding: 0.1rem 0.4rem; border-radius: 5px; flex-shrink: 0; }
+
+/* ════════════════════════════════════════════════════════════════
+   CITIZEN REACTION POPUP
+════════════════════════════════════════════════════════════════ */
+.reaction-overlay {
+  display: none; position: fixed; inset: 0; z-index: 300;
+  background: rgba(10,8,4,0.82);
+  align-items: center; justify-content: center;
+  padding: 1rem;
+}
+.reaction-overlay.open { display: flex; }
+
+.reaction-box {
+  background: var(--wood-dark);
+  border: 2px solid var(--rim-light);
+  border-radius: 18px;
+  padding: 1.4rem 1.5rem;
+  max-width: 440px; width: 100%;
+  animation: popIn 0.2s ease;
+}
+
+.rxn-who {
+  display: flex; align-items: center; gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.rxn-avatar { font-size: 2.2rem; }
+.rxn-nameplate {}
+.rxn-citizen-name { font-size: 0.88rem; color: var(--candle-hi); font-weight: 700; }
+.rxn-citizen-role { font-size: 0.68rem; color: var(--t-dim); margin-top: 0.1rem; }
+
+.rxn-speech {
+  background: rgba(240,226,192,0.05);
+  border: 1px solid rgba(240,226,192,0.1);
+  border-radius: 10px;
+  padding: 0.9rem 1rem 0.9rem 1.3rem;
+  font-size: 0.88rem; line-height: 1.65;
+  color: var(--paper);
+  margin-bottom: 0.9rem;
+  position: relative;
+}
+.rxn-speech::before {
+  content: '\201C';
+  position: absolute; top: 0.2rem; left: 0.5rem;
+  font-size: 1.8rem; line-height: 1;
+  color: var(--candle); opacity: 0.35;
+  font-family: Georgia, serif;
+}
+
+.rxn-delta {
+  font-size: 1.15rem; font-weight: 700;
+  text-align: center;
+  margin-bottom: 0.75rem;
+  padding: 0.4rem;
+  border-radius: 8px;
+}
+.rxn-delta.good { color: var(--good-light); background: rgba(46,122,80,0.12); }
+.rxn-delta.ok   { color: var(--warn-light); background: rgba(160,100,32,0.1); }
+.rxn-delta.bad  { color: var(--bad-light);  background: rgba(138,40,32,0.1); }
+
+.rxn-lesson {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--rim);
+  border-radius: 9px;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.74rem; line-height: 1.55;
+  color: var(--t-mid);
+  margin-bottom: 0.9rem;
+}
+.rxn-lesson b { color: var(--candle); }
+
+.rxn-continue {
+  width: 100%; padding: 0.7rem;
+  background: var(--wood-light);
+  border: 1.5px solid var(--rim-light);
+  border-radius: 9px;
+  color: var(--t-mid);
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.rxn-continue:hover { border-color: var(--candle); color: var(--candle-hi); }
+
+/* ════════════════════════════════════════════════════════════════
+   END SCREEN
+════════════════════════════════════════════════════════════════ */
+#scr-end {
+  background: radial-gradient(ellipse 70% 55% at 50% 35%, #2A1C0F 0%, var(--night) 100%);
+  align-items: center; justify-content: center;
+  overflow-y: auto; padding: 1.5rem;
+}
+
+.end-wrap {
+  max-width: 540px; width: 100%;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+}
+.end-nameplate {
+  font-family: Georgia, serif;
+  font-size: clamp(1.4rem,4vw,2.2rem);
+  color: var(--candle-hi);
+  letter-spacing: 0.06em;
+  margin-bottom: 0.25rem;
+}
+.end-days { font-size: 0.72rem; color: var(--t-dim); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 1.4rem; }
+.end-rating { font-size: 2.2rem; margin-bottom: 0.4rem; letter-spacing: 0.05em; }
+.end-score { font-size: 1.15rem; color: var(--candle-hi); margin-bottom: 1.3rem; }
+
+.end-tally {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 0.7rem;
+  width: 100%; margin-bottom: 1.3rem;
+}
+.tally-card {
+  background: var(--wood);
+  border: 1px solid var(--rim);
+  border-radius: 11px;
+  padding: 0.85rem 0.5rem;
+}
+.tally-num { font-size: 2rem; font-weight: 700; }
+.tally-card.m .tally-num { color: var(--mem-glow); }
+.tally-card.s .tally-num { color: var(--sea-glow); }
+.tally-card.r .tally-num { color: var(--res-glow); }
+.tally-label { font-size: 0.62rem; color: var(--t-dim); margin-top: 0.2rem; }
+
+.end-report {
+  background: var(--wood);
+  border: 1px solid var(--rim);
+  border-radius: 13px;
+  padding: 1.15rem 1.3rem;
+  margin-bottom: 1.3rem;
+  text-align: left; width: 100%;
+}
+.end-report h3 { color: var(--candle); font-size: 0.95rem; margin-bottom: 0.65rem; }
+.end-report p { font-size: 0.84rem; line-height: 1.7; color: var(--paper-dim); margin-bottom: 0.55rem; }
+.end-report p:last-child { margin-bottom: 0; }
+.end-report b { color: var(--candle-hi); }
+
+.btn-replay {
+  background: linear-gradient(135deg, var(--candle), var(--candle-hi));
+  color: var(--ink);
+  border: none;
+  padding: 0.9rem 2.8rem;
+  font-size: 1rem;
+  font-family: Georgia, serif;
+  font-weight: bold;
+  border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 4px 24px rgba(200,150,60,0.4);
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+.btn-replay:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(200,150,60,0.6); }
+
+/* ── DRAG GHOST ─ */
+.drag-ghost {
+  position: fixed; z-index: 999;
+  pointer-events: none;
+  background: var(--paper);
+  border-radius: 9px;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.78rem;
+  color: var(--ink-mid);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+  max-width: 200px;
+  opacity: 0.92;
+  transform: rotate(3deg);
+  border-left: 4px solid var(--candle);
+  display: none;
+}
+
+/* MOBILE */
+@media (max-width: 640px) {
+  .game-body { grid-template-columns: 1fr; grid-template-rows: 1fr auto; overflow-y: auto; }
+  .bureau-left { border-right: none; border-bottom: 2px solid var(--rim); min-height: 340px; }
+  .bureau-right { min-height: 380px; }
+  .log-strip { max-height: 80px; }
+  .town-ticker { display: none; }
+  .owl-intro-row { grid-template-columns: 1fr; }
+  .oit-name { font-size: 0.78rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════ START SCREEN ════ -->
+<div class="screen active" id="scr-start">
+  <div class="start-stars" id="start-stars"></div>
+  <div class="start-wrap">
+    <div class="start-scene">🦉</div>
+    <h1 class="start-nameplate">Owl Intelligence Bureau</h1>
+    <p class="start-sub">Information Agency · Owl Town</p>
+    <div class="start-card">
+      Citizens of <strong>Owl Town</strong> bring questions to your bureau every day.
+      Your job: assign each one to the right owl.<br><br>
+      <strong>Drag a request slip to an owl's desk.</strong> Watch what happens.
+      Every owl works differently — and the right one for the job depends on what kind of information is actually needed.
+      You'll figure out who to trust with what by watching them work, and watching what happens when things go wrong.
+    </div>
+    <div class="owl-intro-row">
+      <div class="owl-intro-tile m">
+        <div class="oit-emoji">🧠</div>
+        <div class="oit-name">Memory Owl</div>
+        <div class="oit-desc">Answers instantly, for free, from deep knowledge — but she only knows what she learned before. Nothing from this week.</div>
+      </div>
+      <div class="owl-intro-tile s">
+        <div class="oit-emoji">🔍</div>
+        <div class="oit-name">Search Owl</div>
+        <div class="oit-desc">Searches the live web and shows you the sources she finds. You choose which one to use. Some sources are better than others.</div>
+      </div>
+      <div class="owl-intro-tile r">
+        <div class="oit-emoji">📚</div>
+        <div class="oit-name">Research Owl</div>
+        <div class="oit-desc">Deep investigation across many sources. She works all day and reports back tomorrow — thorough, but expensive and slow.</div>
+      </div>
+    </div>
+    <button class="btn-open" onclick="startGame()">Open the Bureau</button>
+  </div>
+</div>
+
+<!-- ════ GAME SCREEN ════ -->
+<div class="screen" id="scr-game">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <span class="tb-bureau">🦉 OIB</span>
+    <div class="tb-chip">Day <b id="tb-day">1</b><span style="color:var(--t-ghost)">/ 8</span></div>
+    <div class="tb-rep">
+      <span class="tb-rep-label">Town trust</span>
+      <div class="rep-track"><div class="rep-bar" id="rep-bar" style="width:70%"></div></div>
+      <span class="rep-num" id="rep-num">70</span>
+    </div>
+    <div class="tb-chip coins">💰 <b id="tb-coins">100</b></div>
+    <button class="tb-nextday" id="btn-nextday" onclick="endDay()">Next morning →</button>
+  </div>
+
+  <!-- BODY -->
+  <div class="game-body">
+
+    <!-- LEFT -->
+    <div class="bureau-left">
+      <div class="inbox-bar">
+        <span class="inbox-label">📬 Today's requests</span>
+        <span class="inbox-pending" id="inbox-pending"></span>
+      </div>
+      <div class="slips-scroll" id="slips-scroll">
+        <!-- request slips rendered here -->
+      </div>
+      <div class="log-strip" id="log-strip">
+        <div class="log-line sys">Bureau open — drag a request to an owl's desk</div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="bureau-right">
+      <div class="stations-header">Owl Stations</div>
+      <div class="owl-stations">
+
+        <div class="station mem" id="stn-mem" data-owl="mem">
+          <div class="stn-head">
+            <div class="stn-owl">
+              <span class="stn-owl-inner" id="owl-ico-mem">🧠</span>
+              <span class="stn-glow"></span>
+            </div>
+            <div class="stn-info">
+              <div class="stn-name">Memory Owl</div>
+              <div class="stn-trait">Instant · Deep knowledge · Can't see recent events</div>
+            </div>
+            <div class="stn-cost cost-free">Free<br><span style="font-size:.55rem;color:var(--t-ghost)">instant</span></div>
+          </div>
+          <div class="stn-dropzone" id="dz-mem"><span class="drop-hint">Drop a request here</span></div>
+        </div>
+
+        <div class="station sea" id="stn-sea" data-owl="sea">
+          <div class="stn-head">
+            <div class="stn-owl">
+              <span class="stn-owl-inner" id="owl-ico-sea">🔍</span>
+              <span class="stn-glow"></span>
+            </div>
+            <div class="stn-info">
+              <div class="stn-name">Search Owl</div>
+              <div class="stn-trait">Live web · You see her sources · Quality varies</div>
+            </div>
+            <div class="stn-cost cost-mid">15 coins<br><span style="font-size:.55rem;color:var(--t-ghost)">pick a source</span></div>
+          </div>
+          <div class="stn-dropzone" id="dz-sea"><span class="drop-hint">Drop a request here</span></div>
+        </div>
+
+        <div class="station res" id="stn-res" data-owl="res">
+          <div class="stn-head">
+            <div class="stn-owl">
+              <span class="stn-owl-inner" id="owl-ico-res">📚</span>
+              <span class="stn-glow"></span>
+            </div>
+            <div class="stn-info">
+              <div class="stn-name">Research Owl</div>
+              <div class="stn-trait">Multi-source · All day · Reports tomorrow</div>
+            </div>
+            <div class="stn-cost cost-hi">35 coins<br><span style="font-size:.55rem;color:var(--t-ghost)">next morning</span></div>
+          </div>
+          <div class="stn-dropzone" id="dz-res"><span class="drop-hint">Drop a request here</span></div>
+        </div>
+
+      </div>
+      <div class="town-ticker">
+        <span class="ticker-eyebrow">OWL TOWN</span>
+        <span class="ticker-msg" id="ticker-msg">A new day at the bureau…</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════ END SCREEN ════ -->
+<div class="screen" id="scr-end">
+  <div class="start-stars" id="end-stars-bg"></div>
+  <div class="end-wrap">
+    <h2 class="end-nameplate">Bureau Closed — Final Report</h2>
+    <p class="end-days">8 Days of Service to Owl Town</p>
+    <div class="end-rating" id="end-rating">⭐⭐⭐</div>
+    <div class="end-score" id="end-score">Town Trust: 70 / 100</div>
+    <div class="end-tally">
+      <div class="tally-card m"><div class="tally-num" id="e-mem">0</div><div class="tally-label">Memory Owl<br>assignments</div></div>
+      <div class="tally-card s"><div class="tally-num" id="e-sea">0</div><div class="tally-label">Search Owl<br>assignments</div></div>
+      <div class="tally-card r"><div class="tally-num" id="e-res">0</div><div class="tally-label">Research Owl<br>assignments</div></div>
+    </div>
+    <div class="end-report" id="end-report">
+      <h3>🦉 Director's Report</h3>
+      <p>Loading…</p>
+    </div>
+    <button class="btn-replay" onclick="startGame()">Play Again</button>
+  </div>
+</div>
+
+<!-- ════ SEARCH OVERLAY ════ -->
+<div class="overlay" id="overlay-search">
+  <div class="search-window">
+    <div class="sw-header">
+      <div class="sw-spinner"></div>
+      <div class="sw-title">Search Owl is searching for: <b id="sw-req-name">…</b></div>
+    </div>
+    <div class="sw-sources" id="sw-sources"></div>
+    <div class="sw-question" id="sw-question">She found these sources. Which one should she use?</div>
+    <div class="sw-actions" id="sw-actions"></div>
+  </div>
+</div>
+
+<!-- ════ REACTION POPUP ════ -->
+<div class="reaction-overlay" id="overlay-reaction">
+  <div class="reaction-box">
+    <div class="rxn-who">
+      <div class="rxn-avatar" id="rxn-avatar">🧑</div>
+      <div class="rxn-nameplate">
+        <div class="rxn-citizen-name" id="rxn-name">Citizen</div>
+        <div class="rxn-citizen-role" id="rxn-role">Role</div>
+      </div>
+    </div>
+    <div class="rxn-speech" id="rxn-speech">…</div>
+    <div class="rxn-delta" id="rxn-delta">+0 town trust</div>
+    <div class="rxn-lesson" id="rxn-lesson"></div>
+    <button class="rxn-continue" onclick="closeReaction()">Continue →</button>
+  </div>
+</div>
+
+<!-- drag ghost -->
+<div class="drag-ghost" id="drag-ghost"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// GAME DATA
+// ══════════════════════════════════════════════════════════════
+
+/*
+  stamp:      'new' | 'today' | 'old'
+  complexity: 1–3 (shown as dots)
+
+  outcomes.mem:  { quality, rep, speech, lesson }
+  outcomes.sea:  { sources: [{ico,name,url,quality}], strong:{…}, weak:{…} }
+  outcomes.res:  { quality, rep, speech, lesson, pending (shown while waiting) }
+
+  quality: 'good' | 'ok' | 'bad'
+*/
+
+const DAYS = [
+// ── DAY 1: gentle intro ──────────────────────────────────────
+[{
+  id:'d1a', avatar:'👨‍🏫', name:'Mr. Heron', role:'Teacher',
+  stamp:'old', complexity:1,
+  text:'"Can you give me a solid explanation of why the Roman Empire fell? My history class starts Thursday."',
+  tags:['history','education'],
+  outcomes:{
+    mem:{
+      quality:'good', rep:+16, budget:0,
+      speech:'"Exactly what I needed — clear, thorough, well-structured. Nothing missing. Thank you!"',
+      lesson:'<b>Memory Owl excels here.</b> The fall of Rome is 1,500-year-old knowledge — it doesn\'t change. She had it instantly, for free. Old stamps mean stable knowledge.'
+    },
+    sea:{
+      sources:[
+        {ico:'🏛️',name:'Ancient History Encyclopedia',url:'ancient.eu/rome',quality:'strong'},
+        {ico:'📝',name:'StudentEssays123 blog',url:'studentessays123.blogspot.com',quality:'weak'}
+      ],
+      strong:{quality:'ok',rep:+9,budget:-15,speech:'"Good — though Memory Owl would have known all of this already. You spent 15 coins for the same answer."',lesson:'<b>Web search was unnecessary for timeless knowledge.</b> Search Owl found the same answer Memory Owl already had. The cost was wasted.'},
+      weak:{quality:'bad',rep:-12,budget:-15,speech:'"Half of this is wrong! It looks like it came from a student essay site. I need reliable information for my classroom."',lesson:'<b>A weak source gave a wrong answer — and it cost 15 coins.</b> Source quality matters as much as choosing to search. Weak sources can actively damage trust.'}
+    },
+    res:{
+      quality:'ok', rep:+11, budget:-35,
+      pending:'Research Owl is investigating — deep report arrives tomorrow morning.',
+      speech:'"This is… a very thorough academic survey. I just needed a classroom explanation, not a 12-source literature review."',
+      lesson:'<b>Research Owl was overkill for a timeless classroom question.</b> She cost 35 coins and took all day for something Memory Owl knew for free.'
+    }
+  }
+},{
+  id:'d1b', avatar:'📰', name:'Rosa Finch', role:'Reporter',
+  stamp:'new', complexity:1,
+  text:'"Breaking — what\'s today\'s weather forecast for Owl Town? Filing my column in 30 minutes."',
+  tags:['weather','current','urgent'],
+  outcomes:{
+    mem:{
+      quality:'bad', rep:-20, budget:0,
+      speech:'"You gave me last year\'s seasonal average! My column ran with completely wrong data. The whole town teased me about it."',
+      lesson:'<b>Memory Owl cannot know today\'s weather.</b> She has a knowledge cutoff — no live data, ever. Anything stamped "new" is completely outside her range.'
+    },
+    sea:{
+      sources:[
+        {ico:'🌤️',name:'Owl Town Meteorological Office',url:'owltown-met.gov/today',quality:'strong'},
+        {ico:'📅',name:'WeatherGuess.net (last updated 3 months ago)',url:'weatherguess.net/owltown',quality:'old'}
+      ],
+      strong:{quality:'good',rep:+16,budget:-15,speech:'"Perfect — today\'s accurate forecast from the official weather service. Filed on time. Thanks!"',lesson:'<b>Search Owl + official source = exactly right.</b> Live current information from a trusted source is what web search does best.'},
+      weak:{quality:'ok',rep:+4,budget:-15,speech:'"This was 3 months old. It was almost right but not actually today. My editor noticed the discrepancy."',lesson:'<b>An outdated page caused a near-miss.</b> Web search retrieved a page — but it was old. Live retrieval only helps when the source is actually current.'}
+    },
+    res:{
+      quality:'bad', rep:-8, budget:-35,
+      pending:'Research Owl is investigating — deep report arrives tomorrow morning.',
+      speech:'"By the time the deep climate analysis arrived, my deadline had passed. I had to file nothing. My editor is furious."',
+      lesson:'<b>Research Owl\'s day-long delay made her useless for an urgent deadline.</b> Some questions need speed above all else.'
+    }
+  }
+}],
+
+// ── DAY 2: source quality deepens ────────────────────────────
+[{
+  id:'d2a', avatar:'🌾', name:'Bessie Wren', role:'Farmer',
+  stamp:'new', complexity:1,
+  text:'"A new pesticide regulation passed last week. I need the actual rules before I buy supplies tomorrow."',
+  tags:['regulation','current','compliance'],
+  outcomes:{
+    mem:{
+      quality:'bad', rep:-22, budget:0,
+      speech:'"These rules are two years out of date. I bought the wrong supplies — wasted money and I\'m not compliant. Why did you send me old information?"',
+      lesson:'<b>Memory Owl cannot know last week\'s regulation.</b> This is her defining weakness: she answers confidently even when her information is outdated. Recent legal changes always need live retrieval.'
+    },
+    sea:{
+      sources:[
+        {ico:'🏛️',name:'Ministry of Agriculture — Official Bulletin',url:'owltown-gov.com/agri/regs-2024',quality:'strong'},
+        {ico:'💬',name:'FarmForum.net thread (community discussion)',url:'farmforum.net/pesticide-chat',quality:'weak'}
+      ],
+      strong:{quality:'good',rep:+17,budget:-15,speech:'"The official bulletin — exactly right. I checked my supplies against it and everything is compliant. Thank you."',lesson:'<b>Search Owl + official government source = reliable current regulation.</b> For legal compliance questions, trusted institutional sources are essential.'},
+      weak:{quality:'bad',rep:-14,budget:-15,speech:'"A forum thread got the rules wrong. I nearly broke the law based on this. Regulations must come from official sources, not community discussions."',lesson:'<b>A community forum misread the regulation — and it cost real trust.</b> Source type must match the question. Forum discussions are not authoritative legal sources.'}
+    },
+    res:{
+      quality:'good', rep:+17, budget:-35,
+      pending:'Research Owl is investigating — full report arrives tomorrow morning.',
+      speech:'"The regulation, its history, implementation notes, and comparable rules from neighbouring regions. Thorough — though a direct search of the official bulletin would have done the same job faster."',
+      lesson:'<b>Research Owl was accurate but expensive for a single regulation check.</b> Search Owl with the official source would have answered this at less than half the cost.'
+    }
+  }
+},{
+  id:'d2b', avatar:'🧒', name:'Sam Sparrow', role:'Student',
+  stamp:'old', complexity:1,
+  text:'"What does DNA actually do inside a cell? I keep reading about it but I just don\'t get it."',
+  tags:['biology','education','concepts'],
+  outcomes:{
+    mem:{
+      quality:'good', rep:+16, budget:0,
+      speech:'"Oh — the genes-as-instructions explanation finally made it click. Really clearly explained. Thank you!"',
+      lesson:'<b>Established science is Memory Owl\'s deep strength.</b> DNA biology has been understood for decades. Free, instant, deeply accurate.'
+    },
+    sea:{
+      sources:[
+        {ico:'🔬',name:'Khan Academy — Biology',url:'khanacademy.org/biology/dna',quality:'strong'},
+        {ico:'💬',name:'Yahoo Answers comment thread',url:'answers.yahoo.com/dna-question',quality:'weak'}
+      ],
+      strong:{quality:'ok',rep:+9,budget:-15,speech:'"Good explanation — basically identical to what Memory Owl would have said. Accurate, but I\'m not sure why it cost anything."',lesson:'<b>Searching for established science wastes budget.</b> DNA hasn\'t changed. The web found the same answer Memory Owl already had — for 15 coins.'},
+      weak:{quality:'bad',rep:-10,budget:-15,speech:'"The Yahoo Answers explanation had a factual error. I repeated it in class and my teacher corrected me in front of everyone."',lesson:'<b>An unverified comment thread spread a mistake.</b> Memory Owl had the correct answer for free. A weak source made things actively worse at extra cost.'}
+    },
+    res:{
+      quality:'ok', rep:+9, budget:-35,
+      pending:'Research Owl is investigating — report arrives tomorrow morning.',
+      speech:'"A comprehensive genetics literature review. I just needed to understand what DNA does — not read a research survey."',
+      lesson:'<b>Research depth was wildly disproportionate to the question.</b> A student understanding question needed clarity, not comprehensiveness. And Memory Owl had it for free.'
+    }
+  }
+}],
+
+// ── DAY 3: Research Owl's delay matters ──────────────────────
+[{
+  id:'d3a', avatar:'🏛️', name:'Mayor Crane', role:'Mayor',
+  stamp:'today', complexity:3,
+  text:'"I need a full report before the council vote next week: road quality causes, repair cost ranges, what comparable towns spent, and resident impact data. All of it."',
+  tags:['complex','policy','multi-source','planning'],
+  outcomes:{
+    mem:{
+      quality:'bad', rep:-20, budget:0,
+      speech:'"Generic road maintenance facts. No local data. No actual cost figures. Nothing the council can vote on. We were embarrassed at the meeting."',
+      lesson:'<b>Complex policy investigations need real sources, not general knowledge.</b> Memory Owl knows about roads in general — not Owl Town\'s roads specifically, or comparative cost data, or what neighbouring towns actually spent.'
+    },
+    sea:{
+      sources:[
+        {ico:'📊',name:'Regional Infrastructure Report 2024',url:'owlregion.gov/roads/2024',quality:'strong'},
+        {ico:'📰',name:'"Fix Our Roads!" — OpinionBlog',url:'owltownblog.com/roads-rant',quality:'weak'}
+      ],
+      strong:{quality:'ok',rep:+8,budget:-15,speech:'"Useful road condition data — but the Mayor needed cost comparisons from multiple towns, engineering analysis, and resident surveys. One source only covers one angle."',lesson:'<b>One good source isn\'t enough for a multi-dimensional policy question.</b> Complex investigations need many sources. Search Owl gave one slice — Research Owl builds the whole picture.'},
+      weak:{quality:'bad',rep:-16,budget:-15,speech:'"You sent an opinion blog to a council vote. The councillors were not impressed."',lesson:'<b>An opinion blog is not a policy source.</b> The stakes of source quality are highest when decisions affect real people.'}
+    },
+    res:{
+      quality:'good', rep:+22, budget:-35,
+      pending:'Research Owl is investigating — comprehensive report arrives tomorrow morning.',
+      speech:'"Cost benchmarks from 7 comparable towns, engineering condition ratings, resident survey data, and repair priority recommendations. The council had everything it needed to vote confidently."',
+      lesson:'<b>Complex multi-source policy investigations are exactly what Research Owl is built for.</b> When a question has many dimensions and real stakes, the investment in deep research pays off.'
+    }
+  }
+},{
+  id:'d3b', avatar:'🎒', name:'Terry Toucan', role:'Tourist',
+  stamp:'old', complexity:1,
+  text:'"What\'s the history of Owl Town? I\'m writing a travel piece and want some genuine background."',
+  tags:['history','local colour'],
+  outcomes:{
+    mem:{
+      quality:'good', rep:+14, budget:0,
+      speech:'"The founding story, the old mill, the Harvest Owl festival — wonderful colour. Perfect for my article."',
+      lesson:'<b>Local history is stable, established knowledge.</b> Memory Owl answered this perfectly — instantly and for free.'
+    },
+    sea:{
+      sources:[
+        {ico:'🏘️',name:'Owl Town Heritage Society',url:'owltownheritage.org/history',quality:'strong'},
+        {ico:'❓',name:'Uncited travel forum post',url:'traveltips.net/owltown-facts',quality:'weak'}
+      ],
+      strong:{quality:'ok',rep:+11,budget:-15,speech:'"Good information — the Heritage Society page even had lovely photos. Though Memory Owl likely knew all of this already."',lesson:'<b>Web search found reliable history — but it wasn\'t necessary.</b> Memory Owl had equivalent knowledge at no cost. The 15 coins added nothing.'},
+      weak:{quality:'bad',rep:-9,budget:-15,speech:'"One of the \'facts\' in my published article turned out to be invented by a forum post. My editor issued a correction. Embarrassing."',lesson:'<b>An unverified forum post corrupted a simple history question.</b> Memory Owl had the correct answer for free — a weak web source made things actively worse.'}
+    },
+    res:{
+      quality:'ok', rep:+9, budget:-35,
+      pending:'Research Owl is investigating — full report arrives tomorrow morning.',
+      speech:'"A detailed academic regional history. For a travel article paragraph, this was quite a lot to sift through — and it arrived the next day."',
+      lesson:'<b>A travel article background paragraph needed Memory Owl\'s instant summary, not a 35-coin overnight deep investigation.</b>'
+    }
+  }
+}],
+
+// ── DAY 4: high stakes, source quality critical ───────────────
+[{
+  id:'d4a', avatar:'🏥', name:'Dr. Hummingbird', role:'Doctor',
+  stamp:'new', complexity:2,
+  text:'"A treatment protocol was updated last month. I need accurate information before my patient consultation tomorrow morning."',
+  tags:['medical','recent','high-stakes'],
+  outcomes:{
+    mem:{
+      quality:'bad', rep:-24, budget:0,
+      speech:'"This was the old protocol. I nearly followed it — a colleague caught the error. This was a very close call. Current medical guidance cannot come from a knowledge cutoff."',
+      lesson:'<b>Medical protocols update, and Memory Owl cannot know last month\'s update.</b> She answered confidently — and was wrong. The consequence could have been severe.'
+    },
+    sea:{
+      sources:[
+        {ico:'🏥',name:'National Medical Journal (peer-reviewed)',url:'nmj.org/protocols/2024',quality:'strong'},
+        {ico:'💊',name:'HealthBuzz blog — "What\'s changing in medicine"',url:'healthbuzz.com/protocol-update',quality:'weak'}
+      ],
+      strong:{quality:'good',rep:+19,budget:-15,speech:'"Primary source, peer-reviewed, exactly right. I went into the consultation with full confidence. Thank you."',lesson:'<b>High-stakes medical information needs primary, peer-reviewed sources.</b> The right source quality mattered enormously here — a blog summary would not have been enough.'},
+      weak:{quality:'bad',rep:-18,budget:-15,speech:'"A blog summary left out key details. I had to delay the consultation and find the primary source myself. That wasted hours."',lesson:'<b>A secondary blog summary is not the same as the primary medical protocol.</b> Source type has to match the stakes. When health is involved, only primary authoritative sources are acceptable.'}
+    },
+    res:{
+      quality:'good', rep:+21, budget:-35,
+      pending:'Research Owl is investigating — full report arrives tomorrow morning.',
+      speech:'"The primary journal article, clinical commentary, and hospital implementation notes. Complete confidence. Though I did need this today, not tomorrow — fortunately the consultation was in the afternoon."',
+      lesson:'<b>Research Owl found primary sources across multiple clinical documents.</b> For high-stakes medical decisions, the depth and source reliability justified the cost — though the timing was tight.'
+    }
+  }
+},{
+  id:'d4b', avatar:'🛍️', name:'Pat Magpie', role:'Shopkeeper',
+  stamp:'today', complexity:1,
+  text:'"What shops have opened in town this month? I need to know who the new competition is."',
+  tags:['current','local business'],
+  outcomes:{
+    mem:{
+      quality:'bad', rep:-14, budget:0,
+      speech:'"Half the shops you listed closed years ago, and you completely missed the two new ones from last month. This wasn\'t useful at all."',
+      lesson:'<b>Local current events are completely invisible to Memory Owl.</b> What opened this month is after her cutoff. Any recent local news needs live retrieval.'
+    },
+    sea:{
+      sources:[
+        {ico:'📋',name:'Owl Town Business Registry (official)',url:'owltown.gov/new-businesses',quality:'strong'},
+        {ico:'💬',name:'Overheard at the market — rumour roundup',url:'owltownrumours.net/shops',quality:'weak'}
+      ],
+      strong:{quality:'good',rep:+14,budget:-15,speech:'"Two new shops, addresses, what they sell. Exactly what I needed for competitive planning. Great."',lesson:'<b>Search Owl + official registry = reliable current local information.</b> The business registry is up-to-date and authoritative. Source choice made this work.'},
+      weak:{quality:'ok',rep:+3,budget:-15,speech:'"The rumour site got one shop right but missed one and had the wrong type of goods for the other. Partially useful — I still had to verify."',lesson:'<b>An unofficial rumour site gave incomplete information.</b> For specific factual local data, only authoritative sources are reliable.'}
+    },
+    res:{
+      quality:'good', rep:+13, budget:-35,
+      pending:'Research Owl is investigating — full report arrives tomorrow morning.',
+      speech:'"A full competitive landscape analysis — all new shops, product ranges, pricing, estimated foot traffic. More than I needed, but entirely accurate."',
+      lesson:'<b>Research Owl was accurate but expensive for a simple listing question.</b> Search Owl with the official business registry would have answered this in minutes at less than half the cost.'
+    }
+  }
+}],
+
+// ── DAY 5: multi-source vs single source ─────────────────────
+[{
+  id:'d5a', avatar:'🌾', name:'Bessie Wren', role:'Farmer',
+  stamp:'today', complexity:3,
+  text:'"Drought warning in the next county. I need historical drought patterns here, current soil moisture data, water rights information, and which crops survive best in this soil type."',
+  tags:['complex','environmental','urgent','multi-source'],
+  outcomes:{
+    mem:{
+      quality:'ok', rep:+6, budget:0,
+      speech:'"General drought advice and a generic crop list — but nothing about our specific soil moisture levels, no local historical patterns, and nothing on our actual water rights."',
+      lesson:'<b>Complex local planning needs local data.</b> Memory Owl gave useful general knowledge — but she can\'t access local hydrological records, legal water rights documents, or current soil moisture readings.'
+    },
+    sea:{
+      sources:[
+        {ico:'💧',name:'Regional Water Authority — Soil Moisture 2024',url:'owlwater.gov/soil-moisture',quality:'strong'},
+        {ico:'🌱',name:'"Top 10 drought crops" gardening article',url:'growyourown.com/drought-tips',quality:'weak'}
+      ],
+      strong:{quality:'ok',rep:+8,budget:-15,speech:'"Good current soil moisture data — but I still don\'t have historical drought patterns, water rights, or crop comparisons specific to our soil type. One source only covers one dimension."',lesson:'<b>A single search answers one dimension of a multi-dimensional problem.</b> Bessie needs four different types of data. Search Owl found one. Only Research Owl pulls all of them together.'},
+      weak:{quality:'bad',rep:-11,budget:-15,speech:'"A generic gardening article? I needed hydrological data and legal water rights, not \'top 10 drought crops\' for a home garden."',lesson:'<b>Source type must match question type.</b> A complex farming investigation needed technical, local data sources — not a general gardening tips article.'}
+    },
+    res:{
+      quality:'good', rep:+23, budget:-35,
+      pending:'Research Owl is investigating — full report arrives tomorrow morning.',
+      speech:'"Historical drought data for this region, current soil moisture readings, our water rights summary, and a ranked crop list for our specific soil. I can actually make a plan now. Worth every coin."',
+      lesson:'<b>Multi-dimensional farm planning justified Research Owl completely.</b> Historical data, legal rights, current readings, and agronomic advice each need different sources — only deep research gathers them all.'
+    }
+  }
+},{
+  id:'d5b', avatar:'🧒', name:'Sam Sparrow', role:'Student',
+  stamp:'old', complexity:2,
+  text:'"Compare living in a city versus a village — what are the real trade-offs? It\'s an essay question."',
+  tags:['comparison','synthesis','social studies'],
+  outcomes:{
+    mem:{
+      quality:'good', rep:+15, budget:0,
+      speech:'"A well-structured comparison — infrastructure, community, cost, opportunity. Exactly what I needed for the essay structure."',
+      lesson:'<b>Comparing established ideas is Memory Owl\'s strength.</b> Social patterns around city vs village life are stable, well-understood knowledge. Deep synthesis — free.'
+    },
+    sea:{
+      sources:[
+        {ico:'📊',name:'Urban Studies Quarterly — urban-rural analysis',url:'urbanstudies.edu/comparison',quality:'strong'},
+        {ico:'💬',name:'Yahoo Answers: "city vs village?" thread',url:'answers.yahoo.com/city-village',quality:'weak'}
+      ],
+      strong:{quality:'ok',rep:+9,budget:-15,speech:'"Good structured comparison — though honestly Memory Owl synthesises this kind of question just as well from her own knowledge."',lesson:'<b>Synthesis tasks don\'t need live retrieval.</b> Comparing city and village life draws on stable ideas. Web search found the same knowledge Memory Owl already had — for 15 coins.'},
+      weak:{quality:'bad',rep:-9,budget:-15,speech:'"A Yahoo Answers thread with contradictory opinions and at least one factual error. My teacher marked the essay down."',lesson:'<b>A crowd-sourced Q&A thread is a poor foundation for academic synthesis.</b> Memory Owl had reliable, structured knowledge for free.'}
+    },
+    res:{
+      quality:'ok', rep:+10, budget:-35,
+      pending:'Research Owl is investigating — report arrives tomorrow morning.',
+      speech:'"An academic literature review of urban-rural comparative studies. The essay was due yesterday."',
+      lesson:'<b>Research Owl\'s overnight delay made a good answer useless.</b> A timeless essay question needed Memory Owl\'s instant answer — not 35 coins and a next-morning report.'
+    }
+  }
+}],
+
+// ── DAY 6: public safety, highest stakes ─────────────────────
+[{
+  id:'d6a', avatar:'🏛️', name:'Mayor Crane', role:'Mayor',
+  stamp:'new', complexity:3,
+  text:'"Reports of water contamination near the mill. Emergency council meeting tomorrow. I need: water test results, EPA health thresholds, documented health impacts, and remediation options — all of it."',
+  tags:['safety','urgent','complex','multi-source'],
+  outcomes:{
+    mem:{
+      quality:'bad', rep:-24, budget:0,
+      speech:'"Generic contamination information with no local data. We couldn\'t act on this. The community is frightened and the council had nothing concrete to work with."',
+      lesson:'<b>A public health crisis needs real current evidence — not general knowledge.</b> Memory Owl knows about contamination in general. She cannot produce local test results, current EPA thresholds, or site-specific remediation options.'
+    },
+    sea:{
+      sources:[
+        {ico:'🏛️',name:'EPA Water Safety Standards — official guidance',url:'epa.gov/water-contamination',quality:'strong'},
+        {ico:'📰',name:'Owl Town Rumours — "Mill water panic!"',url:'owltownrumours.net/mill',quality:'weak'}
+      ],
+      strong:{quality:'ok',rep:+8,budget:-15,speech:'"Good EPA thresholds — useful. But I still had no local test results, no health impact specifics for this contamination type, and no remediation cost comparisons. The council meeting was thin."',lesson:'<b>One authoritative source is not enough for a multi-part safety crisis.</b> EPA standards are one layer. A full safety investigation needs local test data, health records, and engineering remediation options. Only Research Owl covers all of it.'},
+      weak:{quality:'bad',rep:-20,budget:-15,speech:'"You sent a rumour site to an emergency public health council meeting. I cannot overstate how badly that went."',lesson:'<b>Weak sources on urgent, high-stakes questions cause severe damage.</b> A rumour site is dangerous in a public health emergency. The stakes of source quality have never been clearer.'}
+    },
+    res:{
+      quality:'good', rep:+25, budget:-35,
+      pending:'Research Owl is investigating — full report arrives tomorrow morning.',
+      speech:'"Local water test results, EPA threshold comparisons, documented health impacts from comparable contamination cases, and ranked remediation options with cost estimates. The council acted immediately and decisively."',
+      lesson:'<b>Public safety crises are the clearest case for Research Owl.</b> When health is at stake, decisions have major consequences, and multiple data types are needed — thorough multi-source investigation is the minimum standard.'
+    }
+  }
+},{
+  id:'d6b', avatar:'👨‍🏫', name:'Mr. Heron', role:'Teacher',
+  stamp:'new', complexity:1,
+  text:'"The school announced a new homework policy this week. My students keep asking me what it says."',
+  tags:['current','institutional','local'],
+  outcomes:{
+    mem:{
+      quality:'bad', rep:-14, budget:0,
+      speech:'"Memory Owl described general homework policy norms — completely different from the actual new policy. She had no idea it even existed."',
+      lesson:'<b>A policy announced this week is invisible to Memory Owl.</b> She cannot know what the school decided recently. Any current institutional update needs live retrieval.'
+    },
+    sea:{
+      sources:[
+        {ico:'🏫',name:'Owl Town School — Official Policy Notices',url:'owltownschool.edu/notices',quality:'strong'},
+        {ico:'💬',name:'Parent WhatsApp summary — secondhand',url:'owltown-parents.chat/homework',quality:'weak'}
+      ],
+      strong:{quality:'good',rep:+14,budget:-15,speech:'"Straight from the official school notice board. My students have the correct information — thank you."',lesson:'<b>Official institutional sources are the right place for current policy.</b> Search Owl found it on the school\'s own notice page — authoritative and up-to-date.'},
+      weak:{quality:'bad',rep:-11,budget:-15,speech:'"The WhatsApp summary had the policy completely wrong — someone had misread it. I told my class incorrect rules."',lesson:'<b>Secondhand summaries misread official policies.</b> Always go to the original source, not someone\'s informal interpretation of it.'}
+    },
+    res:{
+      quality:'ok', rep:+8, budget:-35,
+      pending:'Research Owl is investigating — report arrives tomorrow morning.',
+      speech:'"A thorough analysis of the new policy, prior policies, and comparisons with other schools\' approaches. By the time it arrived, the students had already found out from their phones."',
+      lesson:'<b>A simple current policy lookup didn\'t need overnight research.</b> Search Owl with the official source would have answered this in minutes, for 20 coins less.'
+    }
+  }
+}],
+
+// ── DAY 7: investigative journalism ─────────────────────────
+[{
+  id:'d7a', avatar:'📰', name:'Rosa Finch', role:'Reporter',
+  stamp:'today', complexity:3,
+  text:'"Investigating the new factory development. I need a balanced, evidence-based analysis: employment projections, tax revenue impact, environmental costs, and community survey data."',
+  tags:['complex','investigative','multi-source','balance'],
+  outcomes:{
+    mem:{
+      quality:'bad', rep:-17, budget:0,
+      speech:'"Generic economic theory about factories. Nothing about this specific factory, no local figures, no environmental data. My editor killed the story for being too vague."',
+      lesson:'<b>Investigative journalism about a specific local situation needs real local data.</b> Memory Owl knows economic theory — not this factory\'s specific impact on this town.'
+    },
+    sea:{
+      sources:[
+        {ico:'📊',name:'Owl Town Economic Development Office',url:'owltown.gov/econ/factory',quality:'strong'},
+        {ico:'📣',name:'Factory company\'s own press release',url:'bigfactory.com/owltown-announcement',quality:'weak'}
+      ],
+      strong:{quality:'ok',rep:+9,budget:-15,speech:'"Good employment data from the economic office — but a balanced story needs environmental costs, community surveys, and comparable factory case studies too. This is one angle of several."',lesson:'<b>Balanced investigative journalism needs multiple evidence types.</b> One data source gives one perspective — not the multi-angle analysis Rosa needed.'},
+      weak:{quality:'bad',rep:-15,budget:-15,speech:'"You gave me the company\'s own press release as my research base. Of course it was promotional. The story ran as advertising, not journalism."',lesson:'<b>A company\'s own press release is not a balanced source for investigative journalism.</b> Source independence matters as much as source quality.'}
+    },
+    res:{
+      quality:'good', rep:+23, budget:-35,
+      pending:'Research Owl is investigating — full report arrives tomorrow morning.',
+      speech:'"Employment projections from the economic office, tax revenue modeling, the company\'s environmental compliance history, three comparable factory case studies, and a community survey. I published a genuinely balanced investigation."',
+      lesson:'<b>Balanced investigative journalism requires exactly what Research Owl provides.</b> Multi-angle evidence from independent sources — this is the kind of work that justifies the investment.'
+    }
+  }
+},{
+  id:'d7b', avatar:'🏥', name:'Dr. Hummingbird', role:'Doctor',
+  stamp:'old', complexity:1,
+  text:'"Can you explain the general mechanism of how vaccines work? I\'m writing a patient education leaflet."',
+  tags:['medical','education','timeless'],
+  outcomes:{
+    mem:{
+      quality:'good', rep:+16, budget:0,
+      speech:'"Antigen presentation, immune response, memory cells — clearly explained at exactly the right level for a patient leaflet. Perfect."',
+      lesson:'<b>Vaccine biology is established, timeless knowledge.</b> The mechanism has been understood for decades. Memory Owl\'s deep medical knowledge was exactly right — and free.'
+    },
+    sea:{
+      sources:[
+        {ico:'🏥',name:'NHS Patient Information — how vaccines work',url:'nhs.uk/vaccines/how-they-work',quality:'strong'},
+        {ico:'💊',name:'MedFacts.biz — vaccine explainer',url:'medfacts.biz/vaccines',quality:'weak'}
+      ],
+      strong:{quality:'ok',rep:+9,budget:-15,speech:'"Accurate — essentially the same as what Memory Owl already knows. The NHS page was reliable, but I\'m not sure why this needed a web search."',lesson:'<b>Established medical science doesn\'t need live retrieval.</b> Vaccine mechanisms haven\'t changed. Web search found what Memory Owl already knew — for 15 coins.'},
+      weak:{quality:'bad',rep:-10,budget:-15,speech:'"MedFacts.biz oversimplified and got one mechanism slightly wrong. A patient leaflet with an error in it is worse than no leaflet."',lesson:'<b>Medical information requires authoritative sources.</b> Memory Owl had deep, accurate knowledge for free. A low-quality site made things worse at extra cost.'}
+    },
+    res:{
+      quality:'ok', rep:+9, budget:-35,
+      pending:'Research Owl is investigating — report arrives tomorrow morning.',
+      speech:'"A comprehensive immunology literature survey. Very thorough — but a patient leaflet needed plain, accessible language, not a research synthesis."',
+      lesson:'<b>Patient education needs clarity and immediacy — not research depth.</b> Memory Owl\'s instant, free answer was the right tool entirely.'
+    }
+  }
+}],
+
+// ── DAY 8: final day, everything in play ─────────────────────
+[{
+  id:'d8a', avatar:'👨‍🏫', name:'Mr. Heron', role:'Teacher',
+  stamp:'old', complexity:2,
+  text:'"I want to explain how AI language models work to my students — the core ideas, simply put."',
+  tags:['technology','education','concepts'],
+  outcomes:{
+    mem:{
+      quality:'good', rep:+16, budget:0,
+      speech:'"Transformers, training on text, token prediction, emergent capabilities — explained clearly at the right level. The students genuinely understood it."',
+      lesson:'<b>How AI language models work is established, foundational knowledge.</b> Memory Owl\'s technical depth is exactly right here. Free, instant, accurate.'
+    },
+    sea:{
+      sources:[
+        {ico:'📖',name:'MIT Technology Review — LLMs explained',url:'technologyreview.com/llms',quality:'strong'},
+        {ico:'💬',name:'YouTube comment section summary',url:'yt-comment-scraper.net/ai-vid',quality:'weak'}
+      ],
+      strong:{quality:'ok',rep:+9,budget:-15,speech:'"Good — accurate and well-sourced. Essentially the same as what Memory Owl already knows. Cost 15 coins for no improvement."',lesson:'<b>Stable technical knowledge doesn\'t need live retrieval.</b> LLM fundamentals haven\'t changed this week. Web search found the same answer Memory Owl already had.'},
+      weak:{quality:'bad',rep:-12,budget:-15,speech:'"Half the students now believe completely wrong things about how AI works, based on YouTube comments. Fixing this took two more classes."',lesson:'<b>A YouTube comment section is an unreliable source for technical education.</b> Memory Owl had deep, accurate knowledge for free. The weak source caused lasting damage.'}
+    },
+    res:{
+      quality:'ok', rep:+9, budget:-35,
+      pending:'Research Owl is investigating — report arrives tomorrow morning.',
+      speech:'"A comprehensive academic literature survey of LLM research. Very thorough — but the class needed a plain explanation yesterday, not a research synthesis today."',
+      lesson:'<b>Educational explanations need instant clarity, not research depth.</b> Memory Owl had the right answer for free and immediately.'
+    }
+  }
+},{
+  id:'d8b', avatar:'🌾', name:'Bessie Wren', role:'Farmer',
+  stamp:'old', complexity:1,
+  text:'"Which crops grow best in heavy clay soil? Planning for next season."',
+  tags:['agriculture','timeless'],
+  outcomes:{
+    mem:{
+      quality:'good', rep:+16, budget:0,
+      speech:'"Root vegetables, brassicas, legumes — exactly right for clay soil, with clear reasoning. I have my planting plan."',
+      lesson:'<b>Soil science and crop compatibility is stable agricultural knowledge.</b> Clay soil properties don\'t change. Memory Owl\'s expertise was perfect — and free.'
+    },
+    sea:{
+      sources:[
+        {ico:'🌱',name:'Royal Agricultural Society — clay soil guide',url:'ras.org/clay-soil',quality:'strong'},
+        {ico:'💬',name:'Hobbyist garden forum discussion',url:'gardenlovers.net/clay-tips',quality:'weak'}
+      ],
+      strong:{quality:'ok',rep:+8,budget:-15,speech:'"Accurate — the agricultural society guide was solid. Though this is exactly what Memory Owl already knows, so 15 coins didn\'t buy anything new."',lesson:'<b>Established agricultural science didn\'t need live retrieval.</b> Crop-soil compatibility is stable knowledge. 15 coins for the same answer Memory Owl had for free.'},
+      weak:{quality:'bad',rep:-10,budget:-15,speech:'"The gardening forum had contradictory advice and one wrong recommendation. I planted the wrong crop in one plot and it failed."',lesson:'<b>An amateur garden forum is not an authoritative agricultural source.</b> Memory Owl had deep, correct knowledge for free. The weak source caused real loss.'}
+    },
+    res:{
+      quality:'ok', rep:+9, budget:-35,
+      pending:'Research Owl is investigating — report arrives tomorrow morning.',
+      speech:'"A 10-source agronomy research report. The planting window opened this morning while I was waiting for this."',
+      lesson:'<b>Planting season won\'t wait for overnight research.</b> Stable agricultural knowledge needed Memory Owl\'s instant free answer — not a 35-coin next-morning report.'
+    }
+  }
+}]
+];
+</script>
+<script>
+// ══════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════
+let G = {};
+
+function resetState() {
+  G = {
+    day: 1,
+    rep: 70,
+    coins: 100,
+    reqs: [],           // today's requests (augmented with state)
+    researchQueue: [],  // [{req, revealDay}]
+    busy: { mem: false, sea: false, res: false },
+    usage: { mem: 0, sea: 0, res: 0 },
+    reactionQueue: [],
+    reactionOpen: false,
+    searchCtx: null,    // active search interaction
+    // touch drag
+    touch: { active: false, reqId: null, ghost: null, offX: 0, offY: 0 }
+  };
+}
+
+// ══════════════════════════════════════════════════════════════
+// SCREEN
+// ══════════════════════════════════════════════════════════════
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════════════
+// STARS
+// ══════════════════════════════════════════════════════════════
+function buildStars(containerId) {
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  c.innerHTML = '';
+  for (let i = 0; i < 28; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2 + 1;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%; top:${Math.random()*100}%;
+      --lo:${(Math.random()*0.25+0.1).toFixed(2)};
+      --hi:${(Math.random()*0.4+0.4).toFixed(2)};
+      --d:${(Math.random()*3+2).toFixed(1)}s;
+      --delay:${(Math.random()*4).toFixed(1)}s;
+    `;
+    c.appendChild(s);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// GAME START / DAY
+// ══════════════════════════════════════════════════════════════
+function startGame() {
+  resetState();
+  buildStars('start-stars');
+  show('scr-game');
+  loadDay();
+}
+
+function loadDay() {
+  // Reveal any pending research from prior days
+  const toReveal = G.researchQueue.filter(item => item.revealDay === G.day);
+  toReveal.forEach(item => {
+    G.researchQueue = G.researchQueue.filter(x => x !== item);
+    const o = item.req.outcomes.res;
+    applyDelta(o.rep, -35);
+    item.req._done = true;
+    item.req._outcome = { quality: o.quality, line: citizenLine(o.quality, item.req.name) };
+    pushReaction(item.req, 'res', o);
+  });
+
+  const idx = G.day - 1;
+  const dayData = DAYS[idx] || [];
+  G.reqs = dayData.map(r => ({ ...r, _done: false, _pending: false, _outcome: null }));
+  G.busy = { mem: false, sea: false, res: false };
+
+  updateHUD();
+  renderSlips();
+  refreshDesks();
+  updateNextDayBtn();
+  setTicker(TICKERS[idx] || 'A new day at the bureau…');
+  addLog('sys', `Day ${G.day} — ${G.reqs.length} request${G.reqs.length !== 1 ? 's' : ''} arrived`);
+}
+
+const TICKERS = [
+  'Day 1 — The bureau opens its doors to Owl Town.',
+  'Day 2 — New regulations and curious students arrive.',
+  'Day 3 — The Mayor needs a major investigation.',
+  'Day 4 — The doctor needs current, accurate guidance.',
+  'Day 5 — Drought warning triggers a complex farm inquiry.',
+  'Day 6 — A water contamination report reaches the Mayor.',
+  'Day 7 — Reporter Rosa investigates the new factory.',
+  'Day 8 — Final day. The town is watching.',
+];
+
+function endDay() {
+  const skipped = G.reqs.filter(r => !r._done && !r._pending);
+  skipped.forEach(r => {
+    G.rep = clamp(G.rep - 8, 0, 100);
+    addLog('bad', `${r.name}'s request ignored — −8 trust`);
+  });
+  updateHUD();
+
+  if (G.day >= 8) {
+    endGame();
+  } else {
+    G.day++;
+    G.coins = Math.min(G.coins + 30, 180);
+    loadDay();
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// HUD
+// ══════════════════════════════════════════════════════════════
+function updateHUD() {
+  document.getElementById('tb-day').textContent = G.day;
+  document.getElementById('rep-num').textContent = Math.round(G.rep);
+  document.getElementById('rep-bar').style.width = clamp(G.rep, 0, 100) + '%';
+  document.getElementById('tb-coins').textContent = G.coins;
+  updateNextDayBtn();
+}
+
+function updateNextDayBtn() {
+  const pending = G.reqs.filter(r => !r._done && !r._pending).length;
+  const btn = document.getElementById('btn-nextday');
+  btn.disabled = false;
+  if (G.day >= 8) {
+    btn.textContent = 'See final results →';
+  } else if (pending > 0) {
+    btn.textContent = `Next morning → (skip ${pending})`;
+  } else {
+    btn.textContent = 'Next morning →';
+  }
+}
+
+function setTicker(t) { document.getElementById('ticker-msg').textContent = t; }
+
+// ══════════════════════════════════════════════════════════════
+// RENDER SLIPS
+// ══════════════════════════════════════════════════════════════
+function renderSlips() {
+  const scroll = document.getElementById('slips-scroll');
+  scroll.innerHTML = '';
+
+  const pending = G.reqs.filter(r => !r._done && !r._pending).length;
+  document.getElementById('inbox-pending').textContent = pending > 0 ? pending + ' pending' : 'all handled';
+
+  if (!G.reqs.length) {
+    scroll.innerHTML = '<div style="padding:1rem;color:var(--t-ghost);font-style:italic;font-size:.8rem">No requests today.</div>';
+    return;
+  }
+
+  G.reqs.forEach(req => {
+    const div = document.createElement('div');
+    const isDone = req._done || req._pending;
+    const stampClass = req.stamp === 'new' ? 'stamp-new' : req.stamp === 'today' ? 'stamp-today' : 'stamp-old';
+    const stampText = req.stamp === 'new' ? '🔴 Just arrived' : req.stamp === 'today' ? '🟡 This week' : '📜 Classic question';
+    const dots = '●'.repeat(req.complexity) + '○'.repeat(3 - req.complexity);
+
+    div.className = `slip ${stampClass}${req._pending ? ' pending-research' : ''}${req._done ? ' done' : ''}`;
+    div.id = 'slip-' + req.id;
+    div.dataset.reqId = req.id;
+
+    let outcomeHtml = '';
+    if (req._pending) {
+      outcomeHtml = `<div class="slip-outcome wait">⏳ Research Owl is working — report arrives tomorrow morning.</div>`;
+    } else if (req._done && req._outcome) {
+      outcomeHtml = `<div class="slip-outcome ${req._outcome.quality}">${req._outcome.line}</div>`;
+    }
+
+    div.innerHTML = `
+      <div class="slip-header">
+        <div class="slip-avatar">${req.avatar}</div>
+        <div class="slip-meta">
+          <div class="slip-name">${req.name}</div>
+          <div class="slip-role">${req.role}</div>
+          <span class="slip-stamp">${stampText}</span>
+        </div>
+      </div>
+      <div class="slip-body">${req.text}</div>
+      <div class="slip-footer">
+        ${req.tags.map(t => `<span class="slip-tag">${t}</span>`).join('')}
+        <span class="slip-dots" title="complexity">${dots}</span>
+      </div>
+      ${outcomeHtml}
+    `;
+
+    if (!isDone) {
+      div.draggable = true;
+      div.addEventListener('dragstart', onDragStart);
+      div.addEventListener('dragend', onDragEnd);
+      div.addEventListener('touchstart', onTouchStart, { passive: false });
+    }
+
+    scroll.appendChild(div);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+// OWL DESKS
+// ══════════════════════════════════════════════════════════════
+function refreshDesks() {
+  ['mem', 'sea', 'res'].forEach(owl => {
+    const stn = document.getElementById('stn-' + owl);
+    const dz = document.getElementById('dz-' + owl);
+    stn.classList.toggle('busy', G.busy[owl]);
+    if (!G.busy[owl]) {
+      dz.innerHTML = '<span class="drop-hint">Drop a request here</span>';
+    }
+  });
+}
+
+function showBusy(owl, req, note) {
+  const dz = document.getElementById('dz-' + owl);
+  dz.innerHTML = `
+    <div class="stn-busy-card">
+      <div class="busy-pulse-row"><div class="busy-dot"></div><span class="busy-working">Working…</span></div>
+      <div class="busy-task-name">${req.name}: ${req.text.substring(0, 55)}…</div>
+      <div class="busy-note">${note}</div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// DRAG (mouse)
+// ══════════════════════════════════════════════════════════════
+let dragId = null;
+
+function onDragStart(e) {
+  // Capture the element reference immediately — currentTarget is nullified
+  // after the synchronous handler returns, so we must not use it in setTimeout.
+  const el = e.currentTarget;
+  dragId = el.dataset.reqId;
+  e.dataTransfer.effectAllowed = 'move';
+  setTimeout(() => { if (el) el.classList.add('dragging-src'); }, 0);
+}
+
+function onDragEnd(e) {
+  // currentTarget can be null on some browsers by the time this fires;
+  // look up the slip by id from dragId instead of relying on currentTarget.
+  if (dragId) {
+    const el = document.getElementById('slip-' + dragId);
+    if (el) el.classList.remove('dragging-src');
+  }
+  dragId = null;
+}
+
+// Set up desk drop zones
+function setupDropZones() {
+  ['mem', 'sea', 'res'].forEach(owl => {
+    const stn = document.getElementById('stn-' + owl);
+    stn.addEventListener('dragover', e => {
+      e.preventDefault();
+      const isBusy = G && G.busy && G.busy[owl];
+      if (!isBusy) stn.classList.add('drag-over');
+    });
+    stn.addEventListener('dragleave', () => stn.classList.remove('drag-over'));
+    stn.addEventListener('drop', e => {
+      e.preventDefault();
+      stn.classList.remove('drag-over');
+      const isBusy = G && G.busy && G.busy[owl];
+      if (dragId && !isBusy) assign(dragId, owl);
+      dragId = null;
+    });
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+// TOUCH DRAG
+// ══════════════════════════════════════════════════════════════
+function onTouchStart(e) {
+  const touch = e.touches[0];
+  const el = e.currentTarget;
+  G.touch.reqId = el.dataset.reqId;
+  const rect = el.getBoundingClientRect();
+  G.touch.offX = touch.clientX - rect.left;
+  G.touch.offY = touch.clientY - rect.top;
+
+  // create ghost
+  const ghost = document.getElementById('drag-ghost');
+  ghost.textContent = el.querySelector('.slip-name').textContent + ': ' + el.querySelector('.slip-body').textContent.substring(0, 40) + '…';
+  ghost.style.display = 'block';
+  ghost.style.left = (touch.clientX - G.touch.offX) + 'px';
+  ghost.style.top = (touch.clientY - G.touch.offY) + 'px';
+  G.touch.ghost = ghost;
+  el.style.opacity = '0.4';
+  G.touch.srcEl = el;
+
+  document.addEventListener('touchmove', onTouchMove, { passive: false });
+  document.addEventListener('touchend', onTouchEnd);
+}
+
+function onTouchMove(e) {
+  e.preventDefault();
+  const touch = e.touches[0];
+  if (G.touch.ghost) {
+    G.touch.ghost.style.left = (touch.clientX - G.touch.offX) + 'px';
+    G.touch.ghost.style.top = (touch.clientY - G.touch.offY) + 'px';
+  }
+  // highlight stations
+  ['mem', 'sea', 'res'].forEach(owl => {
+    const stn = document.getElementById('stn-' + owl);
+    const r = stn.getBoundingClientRect();
+    const over = touch.clientX >= r.left && touch.clientX <= r.right && touch.clientY >= r.top && touch.clientY <= r.bottom;
+    stn.classList.toggle('drag-over', over && !G.busy[owl]);
+  });
+}
+
+function onTouchEnd(e) {
+  const touch = e.changedTouches[0];
+  if (G.touch.ghost) { G.touch.ghost.style.display = 'none'; }
+  if (G.touch.srcEl) { G.touch.srcEl.style.opacity = ''; }
+
+  let dropped = null;
+  ['mem', 'sea', 'res'].forEach(owl => {
+    const stn = document.getElementById('stn-' + owl);
+    stn.classList.remove('drag-over');
+    const r = stn.getBoundingClientRect();
+    if (touch.clientX >= r.left && touch.clientX <= r.right && touch.clientY >= r.top && touch.clientY <= r.bottom) {
+      dropped = owl;
+    }
+  });
+
+  if (dropped && G.touch.reqId && !G.busy[dropped]) {
+    assign(G.touch.reqId, dropped);
+  }
+
+  G.touch = { active: false, reqId: null, ghost: null, offX: 0, offY: 0, srcEl: null };
+  document.removeEventListener('touchmove', onTouchMove);
+  document.removeEventListener('touchend', onTouchEnd);
+}
+
+// ══════════════════════════════════════════════════════════════
+// ASSIGNMENT
+// ══════════════════════════════════════════════════════════════
+function assign(reqId, owl) {
+  const req = G.reqs.find(r => r.id === reqId);
+  if (!req || req._done || req._pending) return;
+
+  const costs = { mem: 0, sea: 15, res: 35 };
+  const cost = costs[owl];
+
+  if (G.coins < cost) {
+    addLog('bad', `Not enough coins for ${owl === 'sea' ? 'Search' : 'Research'} Owl (need ${cost})`);
+    return;
+  }
+
+  G.coins -= cost;
+  G.usage[owl]++;
+  updateHUD();
+
+  if (owl === 'mem') doMemory(req);
+  else if (owl === 'sea') doSearch(req);
+  else doResearch(req);
+}
+
+// ── MEMORY ──────────────────────────────────────────────────
+function doMemory(req) {
+  G.busy.mem = true;
+  refreshDesks();
+  showBusy('mem', req, 'Answering from deep knowledge…');
+
+  setTimeout(() => {
+    G.busy.mem = false;
+    const o = req.outcomes.mem;
+    req._done = true;
+    req._outcome = { quality: o.quality, line: citizenLine(o.quality, req.name) };
+    applyDelta(o.rep, 0);
+    refreshDesks();
+    renderSlips();
+    updateNextDayBtn();
+    pushReaction(req, 'mem', o);
+  }, 1000);
+}
+
+// ── SEARCH ──────────────────────────────────────────────────
+function doSearch(req) {
+  G.busy.sea = true;
+  refreshDesks();
+  showBusy('sea', req, 'Searching the web — sources appearing…');
+
+  G.searchCtx = { req };
+
+  setTimeout(() => showSearchOverlay(req), 900);
+}
+
+function showSearchOverlay(req) {
+  const overlay = document.getElementById('overlay-search');
+  const srcContainer = document.getElementById('sw-sources');
+  const actionsEl = document.getElementById('sw-actions');
+  const questionEl = document.getElementById('sw-question');
+
+  document.getElementById('sw-req-name').textContent = req.name;
+  srcContainer.innerHTML = '';
+  actionsEl.innerHTML = '';
+  questionEl.textContent = 'Search Owl is finding sources…';
+  overlay.classList.add('open');
+
+  const sources = req.outcomes.sea.sources;
+
+  // Reveal sources one by one
+  sources.forEach((src, i) => {
+    setTimeout(() => {
+      const row = document.createElement('div');
+      row.className = 'src-row';
+      const badgeClass = src.quality === 'strong' ? 'badge-strong' : src.quality === 'weak' ? 'badge-weak' : 'badge-old';
+      const badgeText = src.quality === 'strong' ? 'Trusted' : src.quality === 'weak' ? 'Unreliable' : 'Outdated';
+      row.innerHTML = `
+        <div class="src-ico">${src.ico}</div>
+        <div class="src-text">
+          <div class="src-name">${src.name}</div>
+          <div class="src-url">${src.url}</div>
+        </div>
+        <div class="src-badge ${badgeClass}">${badgeText}</div>
+      `;
+      srcContainer.appendChild(row);
+
+      if (i === sources.length - 1) {
+        // All sources shown — show action buttons
+        setTimeout(() => {
+          questionEl.textContent = 'She found these sources. Which one should she use?';
+          sources.forEach((s, j) => {
+            const btn = document.createElement('button');
+            btn.className = 'sw-btn use-src';
+            const bc = s.quality === 'strong' ? 'badge-strong' : s.quality === 'weak' ? 'badge-weak' : 'badge-old';
+            const bt = s.quality === 'strong' ? 'Trusted' : s.quality === 'weak' ? 'Unreliable' : 'Outdated';
+            btn.innerHTML = `${s.ico} Use "${s.name.length > 32 ? s.name.substring(0, 32) + '…' : s.name}" <span class="sw-btn-badge ${bc}">${bt}</span>`;
+            btn.onclick = () => commitSearch(j);
+            actionsEl.appendChild(btn);
+          });
+          const skipBtn = document.createElement('button');
+          skipBtn.className = 'sw-btn skip-src';
+          skipBtn.textContent = 'Send her back — don\'t use any of these';
+          skipBtn.onclick = skipSearch;
+          actionsEl.appendChild(skipBtn);
+        }, 300);
+      }
+    }, i * 700);
+  });
+}
+
+function commitSearch(srcIndex) {
+  document.getElementById('overlay-search').classList.remove('open');
+  const { req } = G.searchCtx;
+  const src = req.outcomes.sea.sources[srcIndex];
+  const o = src.quality === 'strong' ? req.outcomes.sea.strong
+           : src.quality === 'old'   ? req.outcomes.sea.old || req.outcomes.sea.weak
+           :                           req.outcomes.sea.weak;
+
+  G.busy.sea = false;
+  req._done = true;
+  req._outcome = { quality: o.quality, line: citizenLine(o.quality, req.name) + ` (via ${src.name.substring(0, 24)}…)` };
+
+  applyDelta(o.rep, -15);
+  refreshDesks();
+  renderSlips();
+  updateNextDayBtn();
+  pushReaction(req, 'sea', o);
+  G.searchCtx = null;
+}
+
+function skipSearch() {
+  document.getElementById('overlay-search').classList.remove('open');
+  if (!G.searchCtx) return;
+  const { req } = G.searchCtx;
+  G.busy.sea = false;
+  req._done = true;
+  // refund coins, small rep hit
+  G.coins += 15;
+  G.usage.sea--;
+  req._outcome = { quality: 'bad', line: '✗ Search Owl returned empty-handed.' };
+  applyDelta(-5, +15);
+  refreshDesks();
+  renderSlips();
+  updateNextDayBtn();
+  addLog('bad', `${req.name}: Search Owl returned nothing (−5 trust)`);
+  G.searchCtx = null;
+}
+
+// ── RESEARCH ────────────────────────────────────────────────
+function doResearch(req) {
+  G.busy.res = true;
+  refreshDesks();
+  showBusy('res', req, 'Deep investigation — report tomorrow morning');
+  req._pending = true;
+
+  G.researchQueue.push({ req, revealDay: G.day + 1 });
+
+  setTimeout(() => {
+    renderSlips();
+    updateNextDayBtn();
+    addLog('ok', `📚 Research Owl working on ${req.name}'s request — report arrives tomorrow`);
+  }, 700);
+}
+
+// ══════════════════════════════════════════════════════════════
+// OUTCOME / DELTA
+// ══════════════════════════════════════════════════════════════
+function applyDelta(repDelta, coinCorrection) {
+  G.rep = clamp(G.rep + repDelta, 0, 100);
+  if (coinCorrection) G.coins = Math.max(0, G.coins + coinCorrection);
+  updateHUD();
+  const sign = repDelta >= 0 ? '+' : '';
+  const cls = repDelta >= 12 ? 'good' : repDelta < 0 ? 'bad' : 'ok';
+  addLog(cls, `${sign}${repDelta} town trust`);
+}
+
+function citizenLine(quality, name) {
+  if (quality === 'good') return `✓ ${name} was satisfied`;
+  if (quality === 'bad')  return `✗ ${name} was unhappy`;
+  return `~ ${name} was partially helped`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// REACTIONS
+// ══════════════════════════════════════════════════════════════
+function pushReaction(req, owl, outcome) {
+  G.reactionQueue.push({ req, owl, outcome });
+  if (!G.reactionOpen) nextReaction();
+}
+
+function nextReaction() {
+  if (!G.reactionQueue.length) { G.reactionOpen = false; return; }
+  G.reactionOpen = true;
+  const { req, owl, outcome } = G.reactionQueue.shift();
+
+  document.getElementById('rxn-avatar').textContent = req.avatar;
+  document.getElementById('rxn-name').textContent = req.name;
+  document.getElementById('rxn-role').textContent = req.role;
+  document.getElementById('rxn-speech').innerHTML = `${outcome.speech}`;
+
+  const rep = outcome.rep;
+  const sign = rep >= 0 ? '+' : '';
+  const deltaEl = document.getElementById('rxn-delta');
+  const cls = rep >= 12 ? 'good' : rep < 0 ? 'bad' : 'ok';
+  deltaEl.className = `rxn-delta ${cls}`;
+  deltaEl.textContent = `${sign}${rep} town trust`;
+
+  document.getElementById('rxn-lesson').innerHTML = outcome.lesson;
+  document.getElementById('overlay-reaction').classList.add('open');
+}
+
+function closeReaction() {
+  document.getElementById('overlay-reaction').classList.remove('open');
+  G.reactionOpen = false;
+  setTimeout(nextReaction, 220);
+}
+
+// ══════════════════════════════════════════════════════════════
+// LOG
+// ══════════════════════════════════════════════════════════════
+function addLog(type, msg) {
+  const strip = document.getElementById('log-strip');
+  const line = document.createElement('div');
+  line.className = `log-line ${type}`;
+  line.textContent = msg;
+  strip.insertBefore(line, strip.firstChild);
+}
+
+// ══════════════════════════════════════════════════════════════
+// END GAME
+// ══════════════════════════════════════════════════════════════
+function endGame() {
+  buildStars('end-stars-bg');
+  show('scr-end');
+
+  const rep = Math.round(G.rep);
+  const total = G.usage.mem + G.usage.sea + G.usage.res || 1;
+
+  // Rating
+  let rating, score;
+  if (rep >= 85) { rating = '⭐⭐⭐⭐⭐'; score = 'Master Director — Owl Town trusts you completely.'; }
+  else if (rep >= 70) { rating = '⭐⭐⭐⭐'; score = 'Skilled Director — a reliable bureau.'; }
+  else if (rep >= 55) { rating = '⭐⭐⭐'; score = 'Capable Director — good instincts, room to sharpen.'; }
+  else if (rep >= 40) { rating = '⭐⭐'; score = 'Struggling Director — the town has doubts.'; }
+  else { rating = '⭐'; score = 'The bureau needs serious work.'; }
+
+  document.getElementById('end-rating').textContent = rating;
+  document.getElementById('end-score').innerHTML = `Town Trust: <b>${rep}</b> / 100 — ${score}`;
+  document.getElementById('e-mem').textContent = G.usage.mem;
+  document.getElementById('e-sea').textContent = G.usage.sea;
+  document.getElementById('e-res').textContent = G.usage.res;
+
+  const memPct = Math.round(G.usage.mem / total * 100);
+  const seaPct = Math.round(G.usage.sea / total * 100);
+  const resPct = Math.round(G.usage.res / total * 100);
+
+  let report = '';
+
+  if (G.usage.mem / total > 0.65) {
+    report += `<p>You relied heavily on <b>Memory Owl (${memPct}% of assignments)</b>. She's free and instant — but she's blind to anything recent. Every request stamped "just arrived" or "this week" is outside her knowledge entirely. Her confident answers on those were wrong.</p>`;
+  } else if (G.usage.res / total > 0.6) {
+    report += `<p>You leaned hard on <b>Research Owl (${resPct}%)</b>. She's thorough — but using her for simple or timeless questions drained budget and made you wait overnight for answers Memory Owl could have given instantly, for free.</p>`;
+  } else if (G.usage.sea / total > 0.6) {
+    report += `<p>You relied heavily on <b>Search Owl (${seaPct}%)</b>. She's great for current information — but using her for timeless questions wasted coins, and the source you chose made a real difference to outcomes. Did you learn to read the source badges?</p>`;
+  } else {
+    report += `<p>You spread assignments across all three owls — a balanced approach. The key is whether each assignment matched the nature of the request. Did you notice the timestamps? Did you watch Search Owl's source quality before choosing?</p>`;
+  }
+
+  if (rep >= 72) {
+    report += `<p>Your high trust score suggests you read the signals well — timestamps, question complexity, the type of information being asked for. You saved Research Owl for the genuine investigations and didn't waste her on simple questions.</p>`;
+  } else if (rep >= 50) {
+    report += `<p>Some mismatches hurt you. The pattern: <em>"just arrived" stamps mean Memory Owl will fail. Complex multi-part questions mean one Search Owl hit won't cover it. Simple timeless questions mean Research Owl is expensive overkill.</em></p>`;
+  } else {
+    report += `<p>Many mismatches. Play again and pay close attention to the timestamps on each slip — they're the strongest signal. And when Search Owl shows sources, read the badges before you commit.</p>`;
+  }
+
+  report += `<p><b>The principle underneath the game:</b> fast isn't always correct, current isn't always trustworthy, thorough isn't always necessary. The right retrieval depends on what kind of information the question actually needs.</p>`;
+
+  document.getElementById('end-report').innerHTML = `<h3>🦉 Director's Report</h3>${report}`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════════════
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+// ══════════════════════════════════════════════════════════════
+// BOOT
+// ══════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  buildStars('start-stars');
+  setupDropZones();
+});
+</script>
+</body>
+</html>

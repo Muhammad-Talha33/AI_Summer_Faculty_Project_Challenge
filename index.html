@@ -22,7 +22,7 @@
   --paper-dark:  #B0A070;
   --ink:         #1A1208;
   --ink-mid:     #3A2E1C;
-
+ 
   /* Owl accent colours */
   --mem-hue:     #8060C0;  /* violet — Memory */
   --mem-glow:    #A88CE0;
@@ -33,7 +33,7 @@
   --res-hue:     #246040;  /* forest — Research */
   --res-glow:    #3A9060;
   --res-bg:      rgba(36,96,64,0.12);
-
+ 
   /* Status */
   --good:        #2E7A50;
   --good-light:  #50B878;
@@ -41,41 +41,61 @@
   --warn-light:  #D08030;
   --bad:         #8A2820;
   --bad-light:   #C04040;
-
+ 
   /* Text */
   --t-bright:    #F0E2C0;
   --t-mid:       #B09870;
   --t-dim:       #7A6848;
   --t-ghost:     #4A3C28;
 }
-
+ 
 /* ── RESET ─────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html, body {
-  height: 100%; width: 100%; overflow: hidden;
+html {
+  height: 100%;
+  /* Prevent iOS elastic overscroll on the root */
+  overflow: hidden;
+}
+body {
+  height: 100%; width: 100%;
   background: var(--night);
   font-family: system-ui, -apple-system, sans-serif;
   color: var(--t-bright);
   -webkit-font-smoothing: antialiased;
+  /* Body itself never scrolls — each screen manages its own scroll */
+  overflow: hidden;
 }
-
+ 
 /* ── SCREENS ───────────────────────────────────────────────────── */
-.screen { display: none; position: fixed; inset: 0; }
+/*
+  All screens are fixed to the viewport.
+  Scrollable screens (#scr-start, #scr-end) use -webkit-overflow-scrolling
+  on an inner wrapper so iOS momentum scroll works correctly.
+  The game screen manages its own internal scroll regions.
+*/
+.screen {
+  display: none;
+  position: fixed; inset: 0;
+  overflow: hidden;
+}
 .screen.active { display: flex; flex-direction: column; }
-
+ 
 /* ════════════════════════════════════════════════════════════════
    START SCREEN
 ════════════════════════════════════════════════════════════════ */
 #scr-start {
-  align-items: center; justify-content: center;
-  background:
-    radial-gradient(ellipse 70% 50% at 50% 35%, #2A1C0F 0%, #141008 100%);
+  background: radial-gradient(ellipse 70% 50% at 50% 35%, #2A1C0F 0%, #141008 100%);
   overflow-y: auto;
-  padding: 1.5rem;
+  -webkit-overflow-scrolling: touch;
+  /* Do NOT use align-items:center here — on mobile it pushes content
+     above the scroll origin making the top of the page unreachable */
+  align-items: flex-start;
 }
-
+ 
 .start-stars {
   position: fixed; inset: 0; pointer-events: none; overflow: hidden;
+  /* Behind everything */
+  z-index: 0;
 }
 .star {
   position: absolute; border-radius: 50%;
@@ -86,16 +106,19 @@ html, body {
   0%,100% { opacity: var(--lo, 0.2); transform: scale(1); }
   50% { opacity: var(--hi, 0.7); transform: scale(1.4); }
 }
-
+ 
 .start-wrap {
   position: relative; z-index: 2;
-  max-width: 560px; width: 100%;
+  max-width: 540px; width: 100%;
+  /* Center horizontally inside the scroll container */
+  margin: 0 auto;
   display: flex; flex-direction: column; align-items: center;
+  padding: 2.5rem 1.25rem 3rem;
 }
-
+ 
 .start-nameplate {
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(1.6rem, 5vw, 2.8rem);
+  font-size: clamp(1.4rem, 5vw, 2.8rem);
   color: var(--candle-hi);
   letter-spacing: 0.08em;
   text-align: center;
@@ -109,12 +132,12 @@ html, body {
   letter-spacing: 0.22em;
   text-transform: uppercase;
   text-align: center;
-  margin-bottom: 2rem;
-}
-
-.start-scene {
-  font-size: clamp(3rem, 10vw, 5rem);
   margin-bottom: 1.5rem;
+}
+ 
+.start-scene {
+  font-size: clamp(2.5rem, 10vw, 5rem);
+  margin-bottom: 1rem;
   animation: sceneFloat 4s ease-in-out infinite;
   filter: drop-shadow(0 0 24px rgba(200,150,60,0.4));
 }
@@ -122,44 +145,46 @@ html, body {
   0%,100% { transform: translateY(0); }
   50% { transform: translateY(-8px); }
 }
-
+ 
 .start-card {
   background: var(--wood);
   border: 1px solid var(--rim);
   border-radius: 14px;
-  padding: 1.4rem 1.6rem;
-  margin-bottom: 1.5rem;
-  line-height: 1.75;
-  font-size: 0.9rem;
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 1.25rem;
+  line-height: 1.7;
+  font-size: clamp(0.82rem, 2.5vw, 0.9rem);
   color: var(--paper-dim);
+  width: 100%;
 }
 .start-card strong { color: var(--candle-hi); }
-
+ 
 .owl-intro-row {
   display: grid;
+  /* Three columns on wide screens, one column on narrow mobile */
   grid-template-columns: repeat(3, 1fr);
-  gap: 0.75rem;
-  margin-bottom: 1.8rem;
+  gap: 0.65rem;
+  margin-bottom: 1.6rem;
   width: 100%;
 }
 .owl-intro-tile {
   background: var(--wood);
   border: 1.5px solid var(--rim);
   border-radius: 12px;
-  padding: 0.9rem 0.7rem;
+  padding: 0.85rem 0.65rem;
   text-align: center;
 }
 .owl-intro-tile.m { border-top: 3px solid var(--mem-hue); }
 .owl-intro-tile.s { border-top: 3px solid var(--sea-hue); }
 .owl-intro-tile.r { border-top: 3px solid var(--res-hue); }
-
-.oit-emoji { font-size: 1.8rem; margin-bottom: 0.35rem; }
-.oit-name { font-size: 0.72rem; font-weight: 700; margin-bottom: 0.3rem; letter-spacing: 0.04em; }
+ 
+.oit-emoji { font-size: 1.6rem; margin-bottom: 0.3rem; }
+.oit-name { font-size: 0.7rem; font-weight: 700; margin-bottom: 0.25rem; letter-spacing: 0.04em; }
 .owl-intro-tile.m .oit-name { color: var(--mem-glow); }
 .owl-intro-tile.s .oit-name { color: var(--sea-glow); }
 .owl-intro-tile.r .oit-name { color: var(--res-glow); }
-.oit-desc { font-size: 0.65rem; color: var(--t-dim); line-height: 1.45; }
-
+.oit-desc { font-size: 0.62rem; color: var(--t-dim); line-height: 1.45; }
+ 
 .btn-open {
   background: linear-gradient(135deg, var(--candle), var(--candle-hi));
   color: var(--ink);
@@ -176,123 +201,156 @@ html, body {
 }
 .btn-open:hover { transform: translateY(-3px); box-shadow: 0 8px 36px rgba(200,150,60,0.6); }
 .btn-open:active { transform: translateY(0); }
-
+ 
 /* ════════════════════════════════════════════════════════════════
    GAME SCREEN
 ════════════════════════════════════════════════════════════════ */
-#scr-game { flex-direction: column; background: var(--wood-dark); overflow: hidden; }
-
+#scr-game {
+  flex-direction: column;
+  background: var(--wood-dark);
+  /* Game screen: fixed, no overflow — internal regions scroll independently */
+  overflow: hidden;
+}
+ 
 /* ── TOPBAR ─ */
 .topbar {
-  display: flex; align-items: center; gap: 0.6rem;
+  display: flex; align-items: center; gap: 0.5rem;
   background: var(--night);
   border-bottom: 2px solid var(--rim);
-  padding: 0.5rem 0.85rem;
-  flex-shrink: 0; flex-wrap: wrap;
+  padding: 0.45rem 0.75rem;
+  flex-shrink: 0;
+  /* Do NOT wrap — topbar must always be one line */
+  flex-wrap: nowrap;
+  overflow: hidden;
+  min-height: 44px;
 }
 .tb-bureau {
   font-family: Georgia, serif;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   color: var(--candle-hi);
   letter-spacing: 0.06em;
   white-space: nowrap;
-  margin-right: 0.3rem;
+  flex-shrink: 0;
 }
 .tb-chip {
   background: var(--wood);
   border: 1px solid var(--rim);
   border-radius: 20px;
-  padding: 0.22rem 0.75rem;
-  font-size: 0.74rem;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.7rem;
   color: var(--t-mid);
   white-space: nowrap;
-  display: flex; align-items: center; gap: 0.35rem;
+  display: flex; align-items: center; gap: 0.3rem;
+  flex-shrink: 0;
 }
 .tb-chip b { color: var(--t-bright); }
 .tb-chip.coins b { color: var(--res-glow); }
-
+ 
 .tb-rep {
-  display: flex; align-items: center; gap: 0.5rem;
-  flex: 1; min-width: 130px; max-width: 240px;
+  display: flex; align-items: center; gap: 0.45rem;
+  /* Grows to fill available space, never shrinks below 80px */
+  flex: 1 1 80px; min-width: 0;
   background: var(--wood);
   border: 1px solid var(--rim);
   border-radius: 20px;
-  padding: 0.22rem 0.75rem;
+  padding: 0.2rem 0.65rem;
+  overflow: hidden;
 }
-.tb-rep-label { font-size: 0.68rem; color: var(--t-dim); white-space: nowrap; }
-.rep-track { flex: 1; height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+.tb-rep-label {
+  font-size: 0.64rem; color: var(--t-dim); white-space: nowrap;
+  /* Hide label on very narrow screens to save space */
+}
+.rep-track { flex: 1; min-width: 30px; height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
 .rep-bar { height: 100%; background: linear-gradient(90deg, var(--candle), var(--candle-hi)); border-radius: 3px; transition: width 0.6s ease; }
-.rep-num { font-size: 0.74rem; color: var(--candle-hi); font-weight: 700; min-width: 22px; text-align: right; }
-
+.rep-num { font-size: 0.7rem; color: var(--candle-hi); font-weight: 700; min-width: 20px; text-align: right; flex-shrink: 0; }
+ 
 .tb-nextday {
-  margin-left: auto;
+  flex-shrink: 0;
   background: var(--wood-light);
   border: 1.5px solid var(--rim-light);
   color: var(--t-mid);
-  padding: 0.32rem 0.9rem;
+  padding: 0.28rem 0.75rem;
   border-radius: 20px;
-  font-size: 0.74rem;
+  font-size: 0.7rem;
   cursor: pointer;
   white-space: nowrap;
   transition: border-color 0.15s, color 0.15s;
+  /* Touch-friendly minimum size */
+  min-height: 32px;
+  display: flex; align-items: center;
 }
 .tb-nextday:hover { border-color: var(--candle); color: var(--candle-hi); }
 .tb-nextday:disabled { opacity: 0.4; cursor: not-allowed; }
-
-/* ── MAIN 2-COL ─ */
+ 
+/* ── MAIN LAYOUT ─
+   Desktop: side-by-side (requests left, owls right)
+   Mobile:  stacked (requests on top, owls below), both scrollable
+*/
 .game-body {
   display: grid;
-  grid-template-columns: 1fr 280px;
-  flex: 1; min-height: 0; overflow: hidden;
+  grid-template-columns: 1fr 268px;
+  /* Fill remaining viewport height after topbar */
+  flex: 1; min-height: 0;
+  overflow: hidden;
 }
-
-/* ── LEFT: BUREAU DESK ─ */
+ 
+/* ── LEFT: INBOX ─ */
 .bureau-left {
   display: flex; flex-direction: column;
   border-right: 2px solid var(--rim);
+  /* Must clip and let slips-scroll handle scroll */
   overflow: hidden;
   background: var(--wood-dark);
+  min-height: 0;
 }
-
+ 
 .inbox-bar {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 0.55rem 0.85rem;
+  padding: 0.5rem 0.8rem;
   background: var(--night);
   border-bottom: 1px solid var(--rim);
   flex-shrink: 0;
+  min-height: 36px;
 }
 .inbox-label {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   color: var(--t-dim);
 }
 .inbox-pending {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--candle);
   font-weight: 600;
 }
-
+ 
 /* request slips */
 .slips-scroll {
   flex: 1; overflow-y: auto; overflow-x: hidden;
-  padding: 0.65rem;
-  display: flex; flex-direction: column; gap: 0.6rem;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.6rem;
+  display: flex; flex-direction: column; gap: 0.55rem;
+  min-height: 0;
 }
-.slips-scroll::-webkit-scrollbar { width: 5px; }
+.slips-scroll::-webkit-scrollbar { width: 4px; }
 .slips-scroll::-webkit-scrollbar-track { background: transparent; }
 .slips-scroll::-webkit-scrollbar-thumb { background: var(--rim); border-radius: 3px; }
-
+ 
 .slip {
   background: var(--paper);
   border-radius: 9px;
-  padding: 0.85rem 0.9rem;
+  padding: 0.8rem 0.85rem;
   cursor: grab;
   position: relative;
+  /* Prevent layout shift — use box-shadow not transform for hover */
   transition: box-shadow 0.15s, transform 0.15s;
   border-left: 4px solid transparent;
   user-select: none;
   -webkit-user-select: none;
+  /* Ensure a generous touch target */
+  min-height: 44px;
+  /* Prevent slips from shrinking */
+  flex-shrink: 0;
 }
 .slip:hover {
   box-shadow: 0 4px 20px rgba(0,0,0,0.5);
@@ -300,140 +358,151 @@ html, body {
 }
 .slip:active { cursor: grabbing; }
 .slip.dragging-src { opacity: 0.4; transform: rotate(1.5deg); }
-
+ 
 .slip.stamp-new   { border-left-color: var(--bad-light); }
 .slip.stamp-today { border-left-color: var(--warn-light); }
 .slip.stamp-old   { border-left-color: var(--paper-dark); }
-
+ 
 .slip.done { opacity: 0.55; cursor: default; }
 .slip.done:hover { transform: none; box-shadow: none; }
 .slip.pending-research { opacity: 0.75; cursor: default; }
-
+ 
 .slip-header {
-  display: flex; gap: 0.65rem; align-items: flex-start;
-  margin-bottom: 0.5rem;
+  display: flex; gap: 0.6rem; align-items: flex-start;
+  margin-bottom: 0.45rem;
 }
-.slip-avatar { font-size: 1.4rem; flex-shrink: 0; line-height: 1; margin-top: 1px; }
-.slip-meta { flex: 1; }
-.slip-name { font-size: 0.76rem; font-weight: 700; color: var(--ink); }
-.slip-role { font-size: 0.62rem; color: #5A4A32; margin-top: 0.1rem; }
-
+.slip-avatar { font-size: 1.35rem; flex-shrink: 0; line-height: 1; margin-top: 1px; }
+.slip-meta { flex: 1; min-width: 0; }
+.slip-name { font-size: 0.74rem; font-weight: 700; color: var(--ink); }
+.slip-role { font-size: 0.6rem; color: #5A4A32; margin-top: 0.1rem; }
+ 
 .slip-stamp {
-  font-size: 0.58rem;
-  padding: 0.12rem 0.45rem;
+  font-size: 0.57rem;
+  padding: 0.1rem 0.4rem;
   border-radius: 6px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   white-space: nowrap;
   display: inline-block;
-  margin-top: 0.25rem;
+  margin-top: 0.22rem;
 }
 .stamp-new   .slip-stamp { background: rgba(160,40,32,0.18); color: #A03028; border: 1px solid rgba(160,40,32,0.3); }
 .stamp-today .slip-stamp { background: rgba(160,100,32,0.15); color: #8A6020; border: 1px solid rgba(160,100,32,0.25); }
 .stamp-old   .slip-stamp { background: rgba(90,80,60,0.12); color: #6A5A3C; border: 1px solid rgba(90,80,60,0.2); }
-
+ 
 .slip-body {
-  font-size: 0.84rem;
-  line-height: 1.55;
+  font-size: clamp(0.78rem, 2.2vw, 0.84rem);
+  line-height: 1.5;
   color: var(--ink-mid);
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.45rem;
 }
-
+ 
 .slip-footer {
-  display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;
+  display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;
 }
 .slip-tag {
-  font-size: 0.58rem;
-  padding: 0.1rem 0.4rem;
+  font-size: 0.56rem;
+  padding: 0.1rem 0.38rem;
   border-radius: 6px;
   background: rgba(60,50,35,0.1);
   color: #6A5A3C;
   border: 1px solid rgba(60,50,35,0.18);
 }
-.slip-dots { margin-left: auto; font-size: 0.7rem; color: var(--paper-dark); letter-spacing: 0.1em; }
-
+.slip-dots { margin-left: auto; font-size: 0.68rem; color: var(--paper-dark); letter-spacing: 0.08em; }
+ 
 /* slip outcome badge */
 .slip-outcome {
-  margin-top: 0.55rem;
-  padding: 0.5rem 0.6rem;
+  margin-top: 0.5rem;
+  padding: 0.45rem 0.55rem;
   border-radius: 7px;
-  font-size: 0.73rem;
-  line-height: 1.45;
+  font-size: 0.71rem;
+  line-height: 1.4;
   font-style: italic;
 }
 .slip-outcome.good { background: rgba(46,122,80,0.12); border: 1px solid rgba(46,122,80,0.3); color: #2A6040; }
 .slip-outcome.ok   { background: rgba(160,100,32,0.1);  border: 1px solid rgba(160,100,32,0.25); color: #7A5020; }
 .slip-outcome.bad  { background: rgba(138,40,32,0.1);   border: 1px solid rgba(138,40,32,0.25); color: #8A3028; }
 .slip-outcome.wait { background: rgba(80,60,35,0.1);    border: 1px solid rgba(80,60,35,0.2);   color: #6A5030; }
-
+ 
 /* ── LOG STRIP ─ */
 .log-strip {
   border-top: 2px solid var(--rim);
   background: var(--night);
-  max-height: 108px; overflow-y: auto; flex-shrink: 0;
-  padding: 0.4rem 0.7rem;
-  display: flex; flex-direction: column; gap: 0.28rem;
+  /* Fixed height, scrollable */
+  height: 80px; flex-shrink: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.35rem 0.65rem;
+  display: flex; flex-direction: column; gap: 0.25rem;
 }
 .log-strip::-webkit-scrollbar { width: 3px; }
 .log-strip::-webkit-scrollbar-thumb { background: var(--rim); border-radius: 2px; }
-
+ 
 .log-line {
-  font-size: 0.7rem; line-height: 1.35;
-  padding: 0.28rem 0.5rem;
+  font-size: 0.67rem; line-height: 1.3;
+  padding: 0.25rem 0.45rem;
   border-radius: 5px;
   border-left: 3px solid transparent;
+  flex-shrink: 0;
 }
 .log-line.sys  { color: var(--t-ghost); font-style: italic; border-left-color: var(--rim); }
 .log-line.good { color: var(--good-light); border-left-color: var(--good); }
 .log-line.ok   { color: var(--warn-light); border-left-color: var(--warn); }
 .log-line.bad  { color: var(--bad-light);  border-left-color: var(--bad); }
-
+ 
 /* ── RIGHT: OWL STATIONS ─ */
 .bureau-right {
   display: flex; flex-direction: column;
   background: var(--wood);
   overflow: hidden;
+  min-height: 0;
 }
-
+ 
 .stations-header {
-  padding: 0.5rem 0.8rem;
+  padding: 0.45rem 0.75rem;
   background: var(--night);
   border-bottom: 1px solid var(--rim);
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--t-ghost);
   flex-shrink: 0;
 }
-
-.owl-stations { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
-.owl-stations::-webkit-scrollbar { width: 4px; }
+ 
+.owl-stations {
+  flex: 1; min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex; flex-direction: column;
+}
+.owl-stations::-webkit-scrollbar { width: 3px; }
 .owl-stations::-webkit-scrollbar-thumb { background: var(--rim); border-radius: 2px; }
-
+ 
 /* Each owl station */
 .station {
   border-bottom: 2px solid var(--rim);
-  padding: 0.8rem 0.75rem;
-  display: flex; flex-direction: column; gap: 0.55rem;
-  flex: 1; min-height: 0;
+  padding: 0.7rem 0.7rem;
+  display: flex; flex-direction: column; gap: 0.5rem;
+  /* Equal flex share — each station takes a third */
+  flex: 1; min-height: 110px;
   position: relative;
   transition: background 0.2s;
 }
 .station:last-child { border-bottom: none; }
-
+ 
 .station.mem { border-left: 4px solid var(--mem-hue); }
 .station.sea { border-left: 4px solid var(--sea-hue); }
 .station.res { border-left: 4px solid var(--res-hue); }
-
+ 
 .station.drag-over { background: rgba(255,255,255,0.04); }
 .station.drag-over.mem { background: var(--mem-bg); }
 .station.drag-over.sea { background: var(--sea-bg); }
 .station.drag-over.res { background: var(--res-bg); }
-
-.stn-head { display: flex; align-items: flex-start; gap: 0.6rem; }
-
+ 
+.stn-head { display: flex; align-items: flex-start; gap: 0.55rem; }
+ 
 .stn-owl {
-  font-size: 1.7rem; flex-shrink: 0;
+  font-size: 1.6rem; flex-shrink: 0;
   position: relative;
 }
 .stn-owl-inner {
@@ -451,7 +520,7 @@ html, body {
   0%,100% { transform: scale(1); }
   50% { transform: scale(1.08); }
 }
-
+ 
 .stn-glow {
   position: absolute; inset: -4px; border-radius: 50%;
   animation: glowpulse 2.5s ease-in-out infinite;
@@ -461,149 +530,159 @@ html, body {
 .station.res .stn-glow { box-shadow: 0 0 10px 3px rgba(36,96,64,0.5); }
 .station.busy .stn-glow { animation-duration: 0.6s; }
 @keyframes glowpulse { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
-
-.stn-info { flex: 1; }
-.stn-name { font-size: 0.8rem; font-weight: 700; margin-bottom: 0.15rem; }
+ 
+.stn-info { flex: 1; min-width: 0; }
+.stn-name { font-size: 0.76rem; font-weight: 700; margin-bottom: 0.12rem; }
 .station.mem .stn-name { color: var(--mem-glow); }
 .station.sea .stn-name { color: var(--sea-glow); }
 .station.res .stn-name { color: var(--res-glow); }
-
-.stn-trait { font-size: 0.62rem; color: var(--t-dim); line-height: 1.4; }
-.stn-cost { font-size: 0.62rem; text-align: right; flex-shrink: 0; }
+ 
+.stn-trait { font-size: 0.58rem; color: var(--t-dim); line-height: 1.35; }
+.stn-cost { font-size: 0.58rem; text-align: right; flex-shrink: 0; }
 .cost-free { color: var(--res-glow); }
 .cost-mid  { color: var(--warn-light); }
 .cost-hi   { color: var(--bad-light); }
-
-/* drop zone */
+ 
+/* drop zone — generous touch target */
 .stn-dropzone {
   border: 2px dashed rgba(255,255,255,0.1);
   border-radius: 9px;
-  min-height: 52px;
+  /* Minimum 56px for reliable touch target */
+  min-height: 56px;
   flex: 1;
   display: flex; align-items: center; justify-content: center;
-  font-size: 0.68rem; color: var(--t-ghost);
+  font-size: 0.65rem; color: var(--t-ghost);
   transition: all 0.2s;
   position: relative; overflow: hidden;
 }
-.station.drag-over .stn-dropzone {
-  border-style: solid;
-  color: var(--candle);
-}
+.station.drag-over .stn-dropzone { border-style: solid; color: var(--candle); }
 .station.mem.drag-over .stn-dropzone { border-color: var(--mem-glow); color: var(--mem-glow); }
 .station.sea.drag-over .stn-dropzone { border-color: var(--sea-glow); color: var(--sea-glow); }
 .station.res.drag-over .stn-dropzone { border-color: var(--res-glow); color: var(--res-glow); }
-
+ 
 .stn-dropzone .drop-hint { pointer-events: none; }
-
+ 
 /* busy task display inside drop zone */
 .stn-busy-card {
   position: absolute; inset: 0;
   display: flex; flex-direction: column;
-  justify-content: center; padding: 0.6rem 0.75rem;
+  justify-content: center; padding: 0.5rem 0.65rem;
   background: rgba(0,0,0,0.15);
 }
-.busy-pulse-row { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem; }
+.busy-pulse-row { display: flex; align-items: center; gap: 0.35rem; margin-bottom: 0.25rem; }
 .busy-dot {
-  width: 7px; height: 7px; border-radius: 50%;
+  width: 6px; height: 6px; border-radius: 50%;
   background: var(--candle);
   animation: bdot 1s ease-in-out infinite;
+  flex-shrink: 0;
 }
 @keyframes bdot { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
-.busy-working { font-size: 0.62rem; color: var(--candle); }
-.busy-task-name { font-size: 0.7rem; color: var(--t-bright); line-height: 1.35; margin-bottom: 0.2rem;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.busy-note { font-size: 0.6rem; color: var(--t-dim); }
-
-/* town ticker */
+.busy-working { font-size: 0.6rem; color: var(--candle); }
+.busy-task-name {
+  font-size: 0.67rem; color: var(--t-bright); line-height: 1.3; margin-bottom: 0.18rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.busy-note { font-size: 0.58rem; color: var(--t-dim); }
+ 
+/* town ticker — hidden on mobile, shown on desktop */
 .town-ticker {
   border-top: 2px solid var(--rim);
   background: var(--night);
-  padding: 0.4rem 0.8rem;
+  padding: 0.38rem 0.75rem;
   flex-shrink: 0;
   display: flex; align-items: center; gap: 0.5rem;
   overflow: hidden;
 }
-.ticker-eyebrow { font-size: 0.6rem; color: var(--candle); font-weight: 700; white-space: nowrap; letter-spacing: 0.06em; }
-.ticker-msg { font-size: 0.67rem; color: var(--t-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
+.ticker-eyebrow { font-size: 0.58rem; color: var(--candle); font-weight: 700; white-space: nowrap; letter-spacing: 0.06em; }
+.ticker-msg { font-size: 0.64rem; color: var(--t-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+ 
 /* ════════════════════════════════════════════════════════════════
-   SEARCH OWL OVERLAY — you see sources appear, then choose
+   SEARCH OWL OVERLAY
 ════════════════════════════════════════════════════════════════ */
 .overlay {
   display: none; position: fixed; inset: 0; z-index: 200;
   background: rgba(10,8,4,0.85);
   align-items: center; justify-content: center;
   padding: 1rem;
+  /* Allow overlay itself to scroll on very small screens */
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .overlay.open { display: flex; }
-
+ 
 .search-window {
   background: var(--wood-dark);
   border: 2px solid var(--sea-hue);
   border-radius: 16px;
-  padding: 1.3rem 1.4rem;
+  padding: 1.1rem 1.2rem;
   max-width: 420px; width: 100%;
   box-shadow: 0 0 60px rgba(32,96,160,0.3);
   animation: popIn 0.2s ease;
+  /* On small screens, allow internal scroll */
+  max-height: 90vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 @keyframes popIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-
+ 
 .sw-header {
   display: flex; align-items: center; gap: 0.6rem;
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.85rem;
 }
 .sw-spinner {
-  width: 14px; height: 14px; flex-shrink: 0;
+  width: 13px; height: 13px; flex-shrink: 0;
   border: 2px solid rgba(74,144,208,0.3);
   border-top-color: var(--sea-glow);
   border-radius: 50%;
   animation: spin 0.65s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
-.sw-title { font-size: 0.84rem; color: var(--sea-glow); }
+.sw-title { font-size: 0.82rem; color: var(--sea-glow); }
 .sw-title b { color: var(--t-bright); }
-
-.sw-sources { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.85rem; min-height: 40px; }
-
+ 
+.sw-sources { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 0.8rem; min-height: 36px; }
+ 
 .src-row {
   background: var(--wood);
   border: 1.5px solid var(--rim);
   border-radius: 9px;
-  padding: 0.5rem 0.65rem;
-  display: flex; align-items: center; gap: 0.55rem;
+  padding: 0.45rem 0.6rem;
+  display: flex; align-items: center; gap: 0.5rem;
   animation: slideIn 0.35s ease;
 }
 @keyframes slideIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
+ 
 .src-ico { font-size: 1rem; flex-shrink: 0; }
-.src-text { flex: 1; overflow: hidden; }
-.src-name { font-size: 0.73rem; color: var(--t-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.src-url  { font-size: 0.6rem; color: var(--t-ghost); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.src-badge { font-size: 0.6rem; padding: 0.12rem 0.45rem; border-radius: 6px; flex-shrink: 0; font-weight: 600; }
+.src-text { flex: 1; overflow: hidden; min-width: 0; }
+.src-name { font-size: 0.71rem; color: var(--t-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.src-url  { font-size: 0.58rem; color: var(--t-ghost); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.src-badge { font-size: 0.58rem; padding: 0.1rem 0.4rem; border-radius: 6px; flex-shrink: 0; font-weight: 600; }
 .badge-strong { background: rgba(46,122,80,0.22);  color: var(--good-light); }
 .badge-weak   { background: rgba(138,40,32,0.2);   color: var(--bad-light); }
 .badge-old    { background: rgba(160,100,32,0.18); color: var(--warn-light); }
-
+ 
 .sw-question {
-  font-size: 0.82rem; color: var(--paper-dim); line-height: 1.55;
-  margin-bottom: 0.8rem;
-  padding: 0.65rem 0.75rem;
+  font-size: 0.8rem; color: var(--paper-dim); line-height: 1.5;
+  margin-bottom: 0.75rem;
+  padding: 0.6rem 0.7rem;
   background: rgba(255,255,255,0.03);
   border: 1px solid var(--rim);
   border-radius: 8px;
 }
-
-.sw-actions { display: flex; flex-direction: column; gap: 0.45rem; }
+ 
+.sw-actions { display: flex; flex-direction: column; gap: 0.4rem; }
 .sw-btn {
-  padding: 0.6rem 0.75rem;
+  padding: 0.65rem 0.75rem;
   border-radius: 8px;
   border: 1.5px solid;
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: clamp(0.72rem, 2vw, 0.8rem);
   text-align: left;
   transition: background 0.15s;
-  display: flex; align-items: center; gap: 0.5rem;
+  display: flex; align-items: center; gap: 0.45rem;
   background: transparent;
+  /* Minimum touch target */
+  min-height: 44px;
 }
 .sw-btn.use-src {
   border-color: rgba(74,144,208,0.5);
@@ -615,8 +694,8 @@ html, body {
   color: var(--t-dim);
 }
 .sw-btn.skip-src:hover { border-color: var(--rim-light); color: var(--t-mid); }
-.sw-btn-badge { font-size: 0.62rem; padding: 0.1rem 0.4rem; border-radius: 5px; flex-shrink: 0; }
-
+.sw-btn-badge { font-size: 0.6rem; padding: 0.1rem 0.38rem; border-radius: 5px; flex-shrink: 0; }
+ 
 /* ════════════════════════════════════════════════════════════════
    CITIZEN REACTION POPUP
 ════════════════════════════════════════════════════════════════ */
@@ -625,69 +704,76 @@ html, body {
   background: rgba(10,8,4,0.82);
   align-items: center; justify-content: center;
   padding: 1rem;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .reaction-overlay.open { display: flex; }
-
+ 
 .reaction-box {
   background: var(--wood-dark);
   border: 2px solid var(--rim-light);
   border-radius: 18px;
-  padding: 1.4rem 1.5rem;
+  padding: 1.2rem 1.3rem;
   max-width: 440px; width: 100%;
   animation: popIn 0.2s ease;
+  max-height: 92vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
-
+ 
 .rxn-who {
-  display: flex; align-items: center; gap: 0.75rem;
-  margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 0.7rem;
+  margin-bottom: 0.85rem;
 }
-.rxn-avatar { font-size: 2.2rem; }
+.rxn-avatar { font-size: 2rem; flex-shrink: 0; }
 .rxn-nameplate {}
-.rxn-citizen-name { font-size: 0.88rem; color: var(--candle-hi); font-weight: 700; }
-.rxn-citizen-role { font-size: 0.68rem; color: var(--t-dim); margin-top: 0.1rem; }
-
+.rxn-citizen-name { font-size: 0.86rem; color: var(--candle-hi); font-weight: 700; }
+.rxn-citizen-role { font-size: 0.66rem; color: var(--t-dim); margin-top: 0.1rem; }
+ 
 .rxn-speech {
   background: rgba(240,226,192,0.05);
   border: 1px solid rgba(240,226,192,0.1);
   border-radius: 10px;
-  padding: 0.9rem 1rem 0.9rem 1.3rem;
-  font-size: 0.88rem; line-height: 1.65;
+  padding: 0.85rem 1rem 0.85rem 1.25rem;
+  font-size: clamp(0.8rem, 2.5vw, 0.88rem);
+  line-height: 1.6;
   color: var(--paper);
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.85rem;
   position: relative;
 }
 .rxn-speech::before {
   content: '\201C';
-  position: absolute; top: 0.2rem; left: 0.5rem;
-  font-size: 1.8rem; line-height: 1;
+  position: absolute; top: 0.15rem; left: 0.45rem;
+  font-size: 1.7rem; line-height: 1;
   color: var(--candle); opacity: 0.35;
   font-family: Georgia, serif;
 }
-
+ 
 .rxn-delta {
-  font-size: 1.15rem; font-weight: 700;
+  font-size: 1.1rem; font-weight: 700;
   text-align: center;
-  margin-bottom: 0.75rem;
-  padding: 0.4rem;
+  margin-bottom: 0.7rem;
+  padding: 0.38rem;
   border-radius: 8px;
 }
 .rxn-delta.good { color: var(--good-light); background: rgba(46,122,80,0.12); }
 .rxn-delta.ok   { color: var(--warn-light); background: rgba(160,100,32,0.1); }
 .rxn-delta.bad  { color: var(--bad-light);  background: rgba(138,40,32,0.1); }
-
+ 
 .rxn-lesson {
   background: rgba(255,255,255,0.03);
   border: 1px solid var(--rim);
   border-radius: 9px;
-  padding: 0.7rem 0.85rem;
-  font-size: 0.74rem; line-height: 1.55;
+  padding: 0.65rem 0.8rem;
+  font-size: clamp(0.68rem, 2vw, 0.74rem);
+  line-height: 1.5;
   color: var(--t-mid);
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.85rem;
 }
 .rxn-lesson b { color: var(--candle); }
-
+ 
 .rxn-continue {
-  width: 100%; padding: 0.7rem;
+  width: 100%; padding: 0.72rem;
   background: var(--wood-light);
   border: 1.5px solid var(--rim-light);
   border-radius: 9px;
@@ -695,68 +781,74 @@ html, body {
   font-size: 0.88rem;
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s;
+  /* Touch target */
+  min-height: 44px;
 }
 .rxn-continue:hover { border-color: var(--candle); color: var(--candle-hi); }
-
+ 
 /* ════════════════════════════════════════════════════════════════
    END SCREEN
 ════════════════════════════════════════════════════════════════ */
 #scr-end {
   background: radial-gradient(ellipse 70% 55% at 50% 35%, #2A1C0F 0%, var(--night) 100%);
-  align-items: center; justify-content: center;
-  overflow-y: auto; padding: 1.5rem;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  align-items: flex-start;
 }
-
+ 
 .end-wrap {
   max-width: 540px; width: 100%;
+  margin: 0 auto;
   display: flex; flex-direction: column; align-items: center;
   text-align: center;
+  padding: 2rem 1.25rem 2.5rem;
+  position: relative; z-index: 2;
 }
 .end-nameplate {
   font-family: Georgia, serif;
-  font-size: clamp(1.4rem,4vw,2.2rem);
+  font-size: clamp(1.2rem, 4vw, 2.2rem);
   color: var(--candle-hi);
   letter-spacing: 0.06em;
   margin-bottom: 0.25rem;
 }
-.end-days { font-size: 0.72rem; color: var(--t-dim); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 1.4rem; }
-.end-rating { font-size: 2.2rem; margin-bottom: 0.4rem; letter-spacing: 0.05em; }
-.end-score { font-size: 1.15rem; color: var(--candle-hi); margin-bottom: 1.3rem; }
-
+.end-days { font-size: 0.7rem; color: var(--t-dim); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 1.2rem; }
+.end-rating { font-size: 2rem; margin-bottom: 0.4rem; letter-spacing: 0.05em; }
+.end-score { font-size: clamp(0.9rem, 3vw, 1.15rem); color: var(--candle-hi); margin-bottom: 1.2rem; }
+ 
 .end-tally {
-  display: grid; grid-template-columns: repeat(3,1fr); gap: 0.7rem;
-  width: 100%; margin-bottom: 1.3rem;
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 0.65rem;
+  width: 100%; margin-bottom: 1.2rem;
 }
 .tally-card {
   background: var(--wood);
   border: 1px solid var(--rim);
   border-radius: 11px;
-  padding: 0.85rem 0.5rem;
+  padding: 0.75rem 0.4rem;
 }
-.tally-num { font-size: 2rem; font-weight: 700; }
+.tally-num { font-size: clamp(1.4rem, 5vw, 2rem); font-weight: 700; }
 .tally-card.m .tally-num { color: var(--mem-glow); }
 .tally-card.s .tally-num { color: var(--sea-glow); }
 .tally-card.r .tally-num { color: var(--res-glow); }
-.tally-label { font-size: 0.62rem; color: var(--t-dim); margin-top: 0.2rem; }
-
+.tally-label { font-size: 0.6rem; color: var(--t-dim); margin-top: 0.2rem; }
+ 
 .end-report {
   background: var(--wood);
   border: 1px solid var(--rim);
   border-radius: 13px;
-  padding: 1.15rem 1.3rem;
-  margin-bottom: 1.3rem;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.2rem;
   text-align: left; width: 100%;
 }
-.end-report h3 { color: var(--candle); font-size: 0.95rem; margin-bottom: 0.65rem; }
-.end-report p { font-size: 0.84rem; line-height: 1.7; color: var(--paper-dim); margin-bottom: 0.55rem; }
+.end-report h3 { color: var(--candle); font-size: 0.92rem; margin-bottom: 0.6rem; }
+.end-report p { font-size: clamp(0.78rem, 2.5vw, 0.84rem); line-height: 1.7; color: var(--paper-dim); margin-bottom: 0.5rem; }
 .end-report p:last-child { margin-bottom: 0; }
 .end-report b { color: var(--candle-hi); }
-
+ 
 .btn-replay {
   background: linear-gradient(135deg, var(--candle), var(--candle-hi));
   color: var(--ink);
   border: none;
-  padding: 0.9rem 2.8rem;
+  padding: 0.9rem 2.5rem;
   font-size: 1rem;
   font-family: Georgia, serif;
   font-weight: bold;
@@ -764,17 +856,18 @@ html, body {
   cursor: pointer;
   box-shadow: 0 4px 24px rgba(200,150,60,0.4);
   transition: transform 0.18s, box-shadow 0.18s;
+  min-height: 48px;
 }
 .btn-replay:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(200,150,60,0.6); }
-
+ 
 /* ── DRAG GHOST ─ */
 .drag-ghost {
   position: fixed; z-index: 999;
   pointer-events: none;
   background: var(--paper);
   border-radius: 9px;
-  padding: 0.6rem 0.8rem;
-  font-size: 0.78rem;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.76rem;
   color: var(--ink-mid);
   box-shadow: 0 8px 32px rgba(0,0,0,0.6);
   max-width: 200px;
@@ -783,21 +876,131 @@ html, body {
   border-left: 4px solid var(--candle);
   display: none;
 }
-
-/* MOBILE */
+ 
+/* ════════════════════════════════════════════════════════════════
+   MOBILE  (≤ 640px)
+   The game screen becomes a single scrolling page.
+   The topbar sticks to the top. Everything below it expands to
+   natural height and scrolls as one column — no fixed-height
+   containers that cause panels to overflow and overlap.
+════════════════════════════════════════════════════════════════ */
 @media (max-width: 640px) {
-  .game-body { grid-template-columns: 1fr; grid-template-rows: 1fr auto; overflow-y: auto; }
-  .bureau-left { border-right: none; border-bottom: 2px solid var(--rim); min-height: 340px; }
-  .bureau-right { min-height: 380px; }
-  .log-strip { max-height: 80px; }
+ 
+  /* ── GAME SCREEN: switch from fixed-height to natural scroll ── */
+  #scr-game {
+    /* Override the desktop overflow:hidden — the whole screen now scrolls */
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+ 
+  /* Topbar sticks to the top of the scroll container */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+ 
+  /* Game body: single column, height expands to content */
+  .game-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+    /* Remove the flex:1/min-height:0 that was clamping height to viewport */
+    flex: none;
+    height: auto;
+    /* Remove the overflow:hidden that hides overflowing panels */
+    overflow: visible;
+  }
+ 
+  /* Both panels: remove all height constraints, expand to content */
+  .bureau-left {
+    border-right: none;
+    border-bottom: 2px solid var(--rim);
+    overflow: visible;
+    height: auto;
+    min-height: 0;
+    flex: none;
+  }
+ 
+  /* Slips list: show all slips, no internal scroll */
+  .slips-scroll {
+    overflow: visible;
+    height: auto;
+    flex: none;
+  }
+ 
+  /* Log strip: fixed compact height */
+  .log-strip {
+    height: 68px;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+ 
+  /* Right panel */
+  .bureau-right {
+    overflow: visible;
+    height: auto;
+    flex: none;
+  }
+ 
+  /* Stations: expand to full natural height */
+  .owl-stations {
+    overflow: visible;
+    height: auto;
+    flex: none;
+  }
+ 
+  /* Each station: auto height, not flex:1 share of a fixed space */
+  .station {
+    flex: none;
+    min-height: 130px;
+  }
+ 
+  /* Drop zones: taller for easier touch targeting */
+  .stn-dropzone { min-height: 64px; font-size: 0.72rem; }
+ 
+  /* Hide town ticker on mobile */
   .town-ticker { display: none; }
-  .owl-intro-row { grid-template-columns: 1fr; }
-  .oit-name { font-size: 0.78rem; }
+ 
+  /* Topbar: hide trust label to save horizontal space */
+  .tb-rep-label { display: none; }
+ 
+  /* Start screen: single column owl tiles */
+  .owl-intro-row { grid-template-columns: 1fr; gap: 0.55rem; }
+  .owl-intro-tile {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .oit-emoji { font-size: 1.5rem; margin-bottom: 0; flex-shrink: 0; }
+  .oit-name { margin-bottom: 0.1rem; }
+ 
+  /* End screen: also scrolls as a whole unit */
+  #scr-end {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    align-items: flex-start;
+  }
+  .end-wrap {
+    margin: 0 auto;
+    min-height: 0;
+    justify-content: flex-start;
+  }
+ 
+  /* Overlays: tighter padding */
+  .reaction-box { padding: 1rem 1.1rem; border-radius: 14px; }
+  .search-window { padding: 0.9rem 1rem; border-radius: 12px; }
+}
+ 
+/* Very small screens (≤ 380px) */
+@media (max-width: 380px) {
+  .tb-bureau { display: none; }
+  .tb-chip { padding: 0.18rem 0.5rem; font-size: 0.65rem; }
+  .slip-body { font-size: 0.76rem; }
 }
 </style>
 </head>
 <body>
-
+ 
 <!-- ════ START SCREEN ════ -->
 <div class="screen active" id="scr-start">
   <div class="start-stars" id="start-stars"></div>
@@ -832,10 +1035,10 @@ html, body {
     <button class="btn-open" onclick="startGame()">Open the Bureau</button>
   </div>
 </div>
-
+ 
 <!-- ════ GAME SCREEN ════ -->
 <div class="screen" id="scr-game">
-
+ 
   <!-- TOPBAR -->
   <div class="topbar">
     <span class="tb-bureau">🦉 OIB</span>
@@ -848,10 +1051,10 @@ html, body {
     <div class="tb-chip coins">💰 <b id="tb-coins">100</b></div>
     <button class="tb-nextday" id="btn-nextday" onclick="endDay()">Next morning →</button>
   </div>
-
+ 
   <!-- BODY -->
   <div class="game-body">
-
+ 
     <!-- LEFT -->
     <div class="bureau-left">
       <div class="inbox-bar">
@@ -865,12 +1068,12 @@ html, body {
         <div class="log-line sys">Bureau open — drag a request to an owl's desk</div>
       </div>
     </div>
-
+ 
     <!-- RIGHT -->
     <div class="bureau-right">
       <div class="stations-header">Owl Stations</div>
       <div class="owl-stations">
-
+ 
         <div class="station mem" id="stn-mem" data-owl="mem">
           <div class="stn-head">
             <div class="stn-owl">
@@ -885,7 +1088,7 @@ html, body {
           </div>
           <div class="stn-dropzone" id="dz-mem"><span class="drop-hint">Drop a request here</span></div>
         </div>
-
+ 
         <div class="station sea" id="stn-sea" data-owl="sea">
           <div class="stn-head">
             <div class="stn-owl">
@@ -900,7 +1103,7 @@ html, body {
           </div>
           <div class="stn-dropzone" id="dz-sea"><span class="drop-hint">Drop a request here</span></div>
         </div>
-
+ 
         <div class="station res" id="stn-res" data-owl="res">
           <div class="stn-head">
             <div class="stn-owl">
@@ -915,17 +1118,17 @@ html, body {
           </div>
           <div class="stn-dropzone" id="dz-res"><span class="drop-hint">Drop a request here</span></div>
         </div>
-
+ 
       </div>
       <div class="town-ticker">
         <span class="ticker-eyebrow">OWL TOWN</span>
         <span class="ticker-msg" id="ticker-msg">A new day at the bureau…</span>
       </div>
     </div>
-
+ 
   </div>
 </div>
-
+ 
 <!-- ════ END SCREEN ════ -->
 <div class="screen" id="scr-end">
   <div class="start-stars" id="end-stars-bg"></div>
@@ -946,7 +1149,7 @@ html, body {
     <button class="btn-replay" onclick="startGame()">Play Again</button>
   </div>
 </div>
-
+ 
 <!-- ════ SEARCH OVERLAY ════ -->
 <div class="overlay" id="overlay-search">
   <div class="search-window">
@@ -959,7 +1162,7 @@ html, body {
     <div class="sw-actions" id="sw-actions"></div>
   </div>
 </div>
-
+ 
 <!-- ════ REACTION POPUP ════ -->
 <div class="reaction-overlay" id="overlay-reaction">
   <div class="reaction-box">
@@ -976,26 +1179,26 @@ html, body {
     <button class="rxn-continue" onclick="closeReaction()">Continue →</button>
   </div>
 </div>
-
+ 
 <!-- drag ghost -->
 <div class="drag-ghost" id="drag-ghost"></div>
-
+ 
 <script>
 // ══════════════════════════════════════════════════════════════
 // GAME DATA
 // ══════════════════════════════════════════════════════════════
-
+ 
 /*
   stamp:      'new' | 'today' | 'old'
   complexity: 1–3 (shown as dots)
-
+ 
   outcomes.mem:  { quality, rep, speech, lesson }
   outcomes.sea:  { sources: [{ico,name,url,quality}], strong:{…}, weak:{…} }
   outcomes.res:  { quality, rep, speech, lesson, pending (shown while waiting) }
-
+ 
   quality: 'good' | 'ok' | 'bad'
 */
-
+ 
 const DAYS = [
 // ── DAY 1: gentle intro ──────────────────────────────────────
 [{
@@ -1051,7 +1254,7 @@ const DAYS = [
     }
   }
 }],
-
+ 
 // ── DAY 2: source quality deepens ────────────────────────────
 [{
   id:'d2a', avatar:'🌾', name:'Bessie Wren', role:'Farmer',
@@ -1106,7 +1309,7 @@ const DAYS = [
     }
   }
 }],
-
+ 
 // ── DAY 3: Research Owl's delay matters ──────────────────────
 [{
   id:'d3a', avatar:'🏛️', name:'Mayor Crane', role:'Mayor',
@@ -1161,7 +1364,7 @@ const DAYS = [
     }
   }
 }],
-
+ 
 // ── DAY 4: high stakes, source quality critical ───────────────
 [{
   id:'d4a', avatar:'🏥', name:'Dr. Hummingbird', role:'Doctor',
@@ -1216,7 +1419,7 @@ const DAYS = [
     }
   }
 }],
-
+ 
 // ── DAY 5: multi-source vs single source ─────────────────────
 [{
   id:'d5a', avatar:'🌾', name:'Bessie Wren', role:'Farmer',
@@ -1271,7 +1474,7 @@ const DAYS = [
     }
   }
 }],
-
+ 
 // ── DAY 6: public safety, highest stakes ─────────────────────
 [{
   id:'d6a', avatar:'🏛️', name:'Mayor Crane', role:'Mayor',
@@ -1326,7 +1529,7 @@ const DAYS = [
     }
   }
 }],
-
+ 
 // ── DAY 7: investigative journalism ─────────────────────────
 [{
   id:'d7a', avatar:'📰', name:'Rosa Finch', role:'Reporter',
@@ -1381,7 +1584,7 @@ const DAYS = [
     }
   }
 }],
-
+ 
 // ── DAY 8: final day, everything in play ─────────────────────
 [{
   id:'d8a', avatar:'👨‍🏫', name:'Mr. Heron', role:'Teacher',
@@ -1443,7 +1646,7 @@ const DAYS = [
 // STATE
 // ══════════════════════════════════════════════════════════════
 let G = {};
-
+ 
 function resetState() {
   G = {
     day: 1,
@@ -1456,11 +1659,12 @@ function resetState() {
     reactionQueue: [],
     reactionOpen: false,
     searchCtx: null,    // active search interaction
-    // touch drag
-    touch: { active: false, reqId: null, ghost: null, offX: 0, offY: 0 }
+    // touch drag — all fields used by threshold-based drag system
+    touch: { active: false, reqId: null, ghost: null, offX: 0, offY: 0,
+              srcEl: null, startX: 0, startY: 0 }
   };
 }
-
+ 
 // ══════════════════════════════════════════════════════════════
 // SCREEN
 // ══════════════════════════════════════════════════════════════
@@ -1468,7 +1672,7 @@ function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
 }
-
+ 
 // ══════════════════════════════════════════════════════════════
 // STARS
 // ══════════════════════════════════════════════════════════════
@@ -1491,7 +1695,7 @@ function buildStars(containerId) {
     c.appendChild(s);
   }
 }
-
+ 
 // ══════════════════════════════════════════════════════════════
 // GAME START / DAY
 // ══════════════════════════════════════════════════════════════
@@ -1501,7 +1705,7 @@ function startGame() {
   show('scr-game');
   loadDay();
 }
-
+ 
 function loadDay() {
   // Reveal any pending research from prior days
   const toReveal = G.researchQueue.filter(item => item.revealDay === G.day);
@@ -1513,12 +1717,12 @@ function loadDay() {
     item.req._outcome = { quality: o.quality, line: citizenLine(o.quality, item.req.name) };
     pushReaction(item.req, 'res', o);
   });
-
+ 
   const idx = G.day - 1;
   const dayData = DAYS[idx] || [];
   G.reqs = dayData.map(r => ({ ...r, _done: false, _pending: false, _outcome: null }));
   G.busy = { mem: false, sea: false, res: false };
-
+ 
   updateHUD();
   renderSlips();
   refreshDesks();
@@ -1526,7 +1730,7 @@ function loadDay() {
   setTicker(TICKERS[idx] || 'A new day at the bureau…');
   addLog('sys', `Day ${G.day} — ${G.reqs.length} request${G.reqs.length !== 1 ? 's' : ''} arrived`);
 }
-
+ 
 const TICKERS = [
   'Day 1 — The bureau opens its doors to Owl Town.',
   'Day 2 — New regulations and curious students arrive.',
@@ -1537,7 +1741,7 @@ const TICKERS = [
   'Day 7 — Reporter Rosa investigates the new factory.',
   'Day 8 — Final day. The town is watching.',
 ];
-
+ 
 function endDay() {
   const skipped = G.reqs.filter(r => !r._done && !r._pending);
   skipped.forEach(r => {
@@ -1545,7 +1749,7 @@ function endDay() {
     addLog('bad', `${r.name}'s request ignored — −8 trust`);
   });
   updateHUD();
-
+ 
   if (G.day >= 8) {
     endGame();
   } else {
@@ -1554,7 +1758,7 @@ function endDay() {
     loadDay();
   }
 }
-
+ 
 // ══════════════════════════════════════════════════════════════
 // HUD
 // ══════════════════════════════════════════════════════════════
@@ -1565,7 +1769,7 @@ function updateHUD() {
   document.getElementById('tb-coins').textContent = G.coins;
   updateNextDayBtn();
 }
-
+ 
 function updateNextDayBtn() {
   const pending = G.reqs.filter(r => !r._done && !r._pending).length;
   const btn = document.getElementById('btn-nextday');
@@ -1578,42 +1782,42 @@ function updateNextDayBtn() {
     btn.textContent = 'Next morning →';
   }
 }
-
+ 
 function setTicker(t) { document.getElementById('ticker-msg').textContent = t; }
-
+ 
 // ══════════════════════════════════════════════════════════════
 // RENDER SLIPS
 // ══════════════════════════════════════════════════════════════
 function renderSlips() {
   const scroll = document.getElementById('slips-scroll');
   scroll.innerHTML = '';
-
+ 
   const pending = G.reqs.filter(r => !r._done && !r._pending).length;
   document.getElementById('inbox-pending').textContent = pending > 0 ? pending + ' pending' : 'all handled';
-
+ 
   if (!G.reqs.length) {
     scroll.innerHTML = '<div style="padding:1rem;color:var(--t-ghost);font-style:italic;font-size:.8rem">No requests today.</div>';
     return;
   }
-
+ 
   G.reqs.forEach(req => {
     const div = document.createElement('div');
     const isDone = req._done || req._pending;
     const stampClass = req.stamp === 'new' ? 'stamp-new' : req.stamp === 'today' ? 'stamp-today' : 'stamp-old';
     const stampText = req.stamp === 'new' ? '🔴 Just arrived' : req.stamp === 'today' ? '🟡 This week' : '📜 Classic question';
     const dots = '●'.repeat(req.complexity) + '○'.repeat(3 - req.complexity);
-
+ 
     div.className = `slip ${stampClass}${req._pending ? ' pending-research' : ''}${req._done ? ' done' : ''}`;
     div.id = 'slip-' + req.id;
     div.dataset.reqId = req.id;
-
+ 
     let outcomeHtml = '';
     if (req._pending) {
       outcomeHtml = `<div class="slip-outcome wait">⏳ Research Owl is working — report arrives tomorrow morning.</div>`;
     } else if (req._done && req._outcome) {
       outcomeHtml = `<div class="slip-outcome ${req._outcome.quality}">${req._outcome.line}</div>`;
     }
-
+ 
     div.innerHTML = `
       <div class="slip-header">
         <div class="slip-avatar">${req.avatar}</div>
@@ -1630,18 +1834,18 @@ function renderSlips() {
       </div>
       ${outcomeHtml}
     `;
-
+ 
     if (!isDone) {
       div.draggable = true;
       div.addEventListener('dragstart', onDragStart);
       div.addEventListener('dragend', onDragEnd);
       div.addEventListener('touchstart', onTouchStart, { passive: false });
     }
-
+ 
     scroll.appendChild(div);
   });
 }
-
+ 
 // ══════════════════════════════════════════════════════════════
 // OWL DESKS
 // ══════════════════════════════════════════════════════════════
@@ -1655,7 +1859,7 @@ function refreshDesks() {
     }
   });
 }
-
+ 
 function showBusy(owl, req, note) {
   const dz = document.getElementById('dz-' + owl);
   dz.innerHTML = `
@@ -1665,31 +1869,41 @@ function showBusy(owl, req, note) {
       <div class="busy-note">${note}</div>
     </div>`;
 }
-
+ 
 // ══════════════════════════════════════════════════════════════
 // DRAG (mouse)
 // ══════════════════════════════════════════════════════════════
 let dragId = null;
-
+ 
 function onDragStart(e) {
-  // Capture the element reference immediately — currentTarget is nullified
-  // after the synchronous handler returns, so we must not use it in setTimeout.
-  const el = e.currentTarget;
-  dragId = el.dataset.reqId;
+  // Read dataset synchronously — currentTarget is nullified after the handler
+  // returns, so it must never be used inside a setTimeout or async callback.
+  const id = e.currentTarget.dataset.reqId;
+  dragId = id;
   e.dataTransfer.effectAllowed = 'move';
-  setTimeout(() => { if (el) el.classList.add('dragging-src'); }, 0);
+  // Re-query the element by id inside the timeout; never capture currentTarget.
+  setTimeout(() => {
+    const el = document.getElementById('slip-' + id);
+    if (el) el.classList.add('dragging-src');
+  }, 0);
 }
-
+ 
 function onDragEnd(e) {
-  // currentTarget can be null on some browsers by the time this fires;
-  // look up the slip by id from dragId instead of relying on currentTarget.
+  // e.currentTarget is null in Firefox and some Chrome versions by the time
+  // this event fires, especially after a re-render replaces the element.
+  // Always re-query by the stored dragId.
   if (dragId) {
     const el = document.getElementById('slip-' + dragId);
     if (el) el.classList.remove('dragging-src');
   }
+  // Defensively clear any drag-over highlights left on stations.
+  ['mem', 'sea', 'res'].forEach(owl => {
+    const stn = document.getElementById('stn-' + owl);
+    if (stn) stn.classList.remove('drag-over');
+  });
   dragId = null;
 }
-
+ 
 // Set up desk drop zones
 function setupDropZones() {
   ['mem', 'sea', 'res'].forEach(owl => {
@@ -1709,102 +1923,162 @@ function setupDropZones() {
     });
   });
 }
-
+ 
 // ══════════════════════════════════════════════════════════════
 // TOUCH DRAG
+// Touch drag uses a movement threshold so that tapping or gentle
+// scrolling doesn't accidentally trigger drag mode.
+// All positions use clientX/Y (viewport-relative) to avoid scroll
+// offset bugs when the page is scrolled.
 // ══════════════════════════════════════════════════════════════
+ 
+const DRAG_THRESHOLD = 10; // px movement before drag activates
+ 
 function onTouchStart(e) {
   const touch = e.touches[0];
   const el = e.currentTarget;
-  G.touch.reqId = el.dataset.reqId;
+ 
+  // Store everything needed — but don't activate drag yet.
+  G.touch.reqId   = el.dataset.reqId;
+  G.touch.srcEl   = el;
+  G.touch.startX  = touch.clientX;
+  G.touch.startY  = touch.clientY;
+  G.touch.active  = false; // becomes true once threshold is crossed
+  G.touch.ghost   = null;
+ 
+  // Compute offset inside the element using viewport-relative coords.
   const rect = el.getBoundingClientRect();
   G.touch.offX = touch.clientX - rect.left;
   G.touch.offY = touch.clientY - rect.top;
-
-  // create ghost
-  const ghost = document.getElementById('drag-ghost');
-  ghost.textContent = el.querySelector('.slip-name').textContent + ': ' + el.querySelector('.slip-body').textContent.substring(0, 40) + '…';
-  ghost.style.display = 'block';
-  ghost.style.left = (touch.clientX - G.touch.offX) + 'px';
-  ghost.style.top = (touch.clientY - G.touch.offY) + 'px';
-  G.touch.ghost = ghost;
-  el.style.opacity = '0.4';
-  G.touch.srcEl = el;
-
+ 
+  // Register move/end — move is passive:false so we CAN call preventDefault,
+  // but we only do so once drag is confirmed.
   document.addEventListener('touchmove', onTouchMove, { passive: false });
-  document.addEventListener('touchend', onTouchEnd);
+  document.addEventListener('touchend',  onTouchEnd);
+  document.addEventListener('touchcancel', onTouchCancel);
 }
-
+ 
 function onTouchMove(e) {
-  e.preventDefault();
   const touch = e.touches[0];
-  if (G.touch.ghost) {
-    G.touch.ghost.style.left = (touch.clientX - G.touch.offX) + 'px';
-    G.touch.ghost.style.top = (touch.clientY - G.touch.offY) + 'px';
+  const dx = touch.clientX - G.touch.startX;
+  const dy = touch.clientY - G.touch.startY;
+ 
+  if (!G.touch.active) {
+    // Below threshold — allow normal scroll, don't do anything.
+    if (Math.sqrt(dx * dx + dy * dy) < DRAG_THRESHOLD) return;
+ 
+    // Threshold crossed — activate drag.
+    G.touch.active = true;
+ 
+    // Create the drag ghost.
+    const ghost = document.getElementById('drag-ghost');
+    const nameEl = G.touch.srcEl && G.touch.srcEl.querySelector('.slip-name');
+    const bodyEl = G.touch.srcEl && G.touch.srcEl.querySelector('.slip-body');
+    ghost.textContent = (nameEl ? nameEl.textContent : '') + ': ' +
+                        (bodyEl ? bodyEl.textContent.substring(0, 40) + '…' : '');
+    ghost.style.display = 'block';
+    ghost.style.left = (touch.clientX - G.touch.offX) + 'px';
+    ghost.style.top  = (touch.clientY - G.touch.offY) + 'px';
+    G.touch.ghost = ghost;
+ 
+    // Dim the source slip.
+    if (G.touch.srcEl) G.touch.srcEl.style.opacity = '0.35';
   }
-  // highlight stations
+ 
+  // Drag is active — prevent scroll.
+  e.preventDefault();
+ 
+  // Move the ghost.
+  G.touch.ghost.style.left = (touch.clientX - G.touch.offX) + 'px';
+  G.touch.ghost.style.top  = (touch.clientY - G.touch.offY) + 'px';
+ 
+  // Highlight whichever station the finger is over.
   ['mem', 'sea', 'res'].forEach(owl => {
     const stn = document.getElementById('stn-' + owl);
     const r = stn.getBoundingClientRect();
-    const over = touch.clientX >= r.left && touch.clientX <= r.right && touch.clientY >= r.top && touch.clientY <= r.bottom;
-    stn.classList.toggle('drag-over', over && !G.busy[owl]);
+    const over = touch.clientX >= r.left && touch.clientX <= r.right &&
+                 touch.clientY >= r.top  && touch.clientY <= r.bottom;
+    stn.classList.toggle('drag-over', over && !(G.busy && G.busy[owl]));
   });
 }
-
+ 
 function onTouchEnd(e) {
   const touch = e.changedTouches[0];
+ 
+  // Clean up ghost and source opacity regardless of whether drag was active.
   if (G.touch.ghost) { G.touch.ghost.style.display = 'none'; }
   if (G.touch.srcEl) { G.touch.srcEl.style.opacity = ''; }
-
+ 
+  // Remove highlights.
   let dropped = null;
   ['mem', 'sea', 'res'].forEach(owl => {
     const stn = document.getElementById('stn-' + owl);
     stn.classList.remove('drag-over');
-    const r = stn.getBoundingClientRect();
-    if (touch.clientX >= r.left && touch.clientX <= r.right && touch.clientY >= r.top && touch.clientY <= r.bottom) {
-      dropped = owl;
+    if (G.touch.active) {
+      const r = stn.getBoundingClientRect();
+      if (touch.clientX >= r.left && touch.clientX <= r.right &&
+          touch.clientY >= r.top  && touch.clientY <= r.bottom) {
+        dropped = owl;
+      }
     }
   });
-
-  if (dropped && G.touch.reqId && !G.busy[dropped]) {
+ 
+  // Only assign if drag was actually activated (not just a tap).
+  if (G.touch.active && dropped && G.touch.reqId && !(G.busy && G.busy[dropped])) {
     assign(G.touch.reqId, dropped);
   }
-
-  G.touch = { active: false, reqId: null, ghost: null, offX: 0, offY: 0, srcEl: null };
-  document.removeEventListener('touchmove', onTouchMove);
-  document.removeEventListener('touchend', onTouchEnd);
+ 
+  cleanupTouch();
 }
-
+ 
+function onTouchCancel() {
+  if (G.touch.ghost) { G.touch.ghost.style.display = 'none'; }
+  if (G.touch.srcEl) { G.touch.srcEl.style.opacity = ''; }
+  ['mem', 'sea', 'res'].forEach(owl => {
+    const stn = document.getElementById('stn-' + owl);
+    if (stn) stn.classList.remove('drag-over');
+  });
+  cleanupTouch();
+}
+ 
+function cleanupTouch() {
+  G.touch = { active: false, reqId: null, ghost: null, offX: 0, offY: 0,
+               srcEl: null, startX: 0, startY: 0 };
+  document.removeEventListener('touchmove',   onTouchMove);
+  document.removeEventListener('touchend',    onTouchEnd);
+  document.removeEventListener('touchcancel', onTouchCancel);
+}
+ 
 // ══════════════════════════════════════════════════════════════
 // ASSIGNMENT
 // ══════════════════════════════════════════════════════════════
 function assign(reqId, owl) {
   const req = G.reqs.find(r => r.id === reqId);
   if (!req || req._done || req._pending) return;
-
+ 
   const costs = { mem: 0, sea: 15, res: 35 };
   const cost = costs[owl];
-
+ 
   if (G.coins < cost) {
     addLog('bad', `Not enough coins for ${owl === 'sea' ? 'Search' : 'Research'} Owl (need ${cost})`);
     return;
   }
-
+ 
   G.coins -= cost;
   G.usage[owl]++;
   updateHUD();
-
+ 
   if (owl === 'mem') doMemory(req);
   else if (owl === 'sea') doSearch(req);
   else doResearch(req);
 }
-
+ 
 // ── MEMORY ──────────────────────────────────────────────────
 function doMemory(req) {
   G.busy.mem = true;
   refreshDesks();
   showBusy('mem', req, 'Answering from deep knowledge…');
-
+ 
   setTimeout(() => {
     G.busy.mem = false;
     const o = req.outcomes.mem;
@@ -1817,32 +2091,32 @@ function doMemory(req) {
     pushReaction(req, 'mem', o);
   }, 1000);
 }
-
+ 
 // ── SEARCH ──────────────────────────────────────────────────
 function doSearch(req) {
   G.busy.sea = true;
   refreshDesks();
   showBusy('sea', req, 'Searching the web — sources appearing…');
-
+ 
   G.searchCtx = { req };
-
+ 
   setTimeout(() => showSearchOverlay(req), 900);
 }
-
+ 
 function showSearchOverlay(req) {
   const overlay = document.getElementById('overlay-search');
   const srcContainer = document.getElementById('sw-sources');
   const actionsEl = document.getElementById('sw-actions');
   const questionEl = document.getElementById('sw-question');
-
+ 
   document.getElementById('sw-req-name').textContent = req.name;
   srcContainer.innerHTML = '';
   actionsEl.innerHTML = '';
   questionEl.textContent = 'Search Owl is finding sources…';
   overlay.classList.add('open');
-
+ 
   const sources = req.outcomes.sea.sources;
-
+ 
   // Reveal sources one by one
   sources.forEach((src, i) => {
     setTimeout(() => {
@@ -1859,7 +2133,7 @@ function showSearchOverlay(req) {
         <div class="src-badge ${badgeClass}">${badgeText}</div>
       `;
       srcContainer.appendChild(row);
-
+ 
       if (i === sources.length - 1) {
         // All sources shown — show action buttons
         setTimeout(() => {
@@ -1883,7 +2157,7 @@ function showSearchOverlay(req) {
     }, i * 700);
   });
 }
-
+ 
 function commitSearch(srcIndex) {
   document.getElementById('overlay-search').classList.remove('open');
   const { req } = G.searchCtx;
@@ -1891,11 +2165,11 @@ function commitSearch(srcIndex) {
   const o = src.quality === 'strong' ? req.outcomes.sea.strong
            : src.quality === 'old'   ? req.outcomes.sea.old || req.outcomes.sea.weak
            :                           req.outcomes.sea.weak;
-
+ 
   G.busy.sea = false;
   req._done = true;
   req._outcome = { quality: o.quality, line: citizenLine(o.quality, req.name) + ` (via ${src.name.substring(0, 24)}…)` };
-
+ 
   applyDelta(o.rep, -15);
   refreshDesks();
   renderSlips();
@@ -1903,7 +2177,7 @@ function commitSearch(srcIndex) {
   pushReaction(req, 'sea', o);
   G.searchCtx = null;
 }
-
+ 
 function skipSearch() {
   document.getElementById('overlay-search').classList.remove('open');
   if (!G.searchCtx) return;
@@ -1921,23 +2195,23 @@ function skipSearch() {
   addLog('bad', `${req.name}: Search Owl returned nothing (−5 trust)`);
   G.searchCtx = null;
 }
-
+ 
 // ── RESEARCH ────────────────────────────────────────────────
 function doResearch(req) {
   G.busy.res = true;
   refreshDesks();
   showBusy('res', req, 'Deep investigation — report tomorrow morning');
   req._pending = true;
-
+ 
   G.researchQueue.push({ req, revealDay: G.day + 1 });
-
+ 
   setTimeout(() => {
     renderSlips();
     updateNextDayBtn();
     addLog('ok', `📚 Research Owl working on ${req.name}'s request — report arrives tomorrow`);
   }, 700);
 }
-
+ 
 // ══════════════════════════════════════════════════════════════
 // OUTCOME / DELTA
 // ══════════════════════════════════════════════════════════════
@@ -1949,13 +2223,13 @@ function applyDelta(repDelta, coinCorrection) {
   const cls = repDelta >= 12 ? 'good' : repDelta < 0 ? 'bad' : 'ok';
   addLog(cls, `${sign}${repDelta} town trust`);
 }
-
+ 
 function citizenLine(quality, name) {
   if (quality === 'good') return `✓ ${name} was satisfied`;
   if (quality === 'bad')  return `✗ ${name} was unhappy`;
   return `~ ${name} was partially helped`;
 }
-
+ 
 // ══════════════════════════════════════════════════════════════
 // REACTIONS
 // ══════════════════════════════════════════════════════════════
@@ -1963,34 +2237,34 @@ function pushReaction(req, owl, outcome) {
   G.reactionQueue.push({ req, owl, outcome });
   if (!G.reactionOpen) nextReaction();
 }
-
+ 
 function nextReaction() {
   if (!G.reactionQueue.length) { G.reactionOpen = false; return; }
   G.reactionOpen = true;
   const { req, owl, outcome } = G.reactionQueue.shift();
-
+ 
   document.getElementById('rxn-avatar').textContent = req.avatar;
   document.getElementById('rxn-name').textContent = req.name;
   document.getElementById('rxn-role').textContent = req.role;
   document.getElementById('rxn-speech').innerHTML = `${outcome.speech}`;
-
+ 
   const rep = outcome.rep;
   const sign = rep >= 0 ? '+' : '';
   const deltaEl = document.getElementById('rxn-delta');
   const cls = rep >= 12 ? 'good' : rep < 0 ? 'bad' : 'ok';
   deltaEl.className = `rxn-delta ${cls}`;
   deltaEl.textContent = `${sign}${rep} town trust`;
-
+ 
   document.getElementById('rxn-lesson').innerHTML = outcome.lesson;
   document.getElementById('overlay-reaction').classList.add('open');
 }
-
+ 
 function closeReaction() {
   document.getElementById('overlay-reaction').classList.remove('open');
   G.reactionOpen = false;
   setTimeout(nextReaction, 220);
 }
-
+ 
 // ══════════════════════════════════════════════════════════════
 // LOG
 // ══════════════════════════════════════════════════════════════
@@ -2001,17 +2275,17 @@ function addLog(type, msg) {
   line.textContent = msg;
   strip.insertBefore(line, strip.firstChild);
 }
-
+ 
 // ══════════════════════════════════════════════════════════════
 // END GAME
 // ══════════════════════════════════════════════════════════════
 function endGame() {
   buildStars('end-stars-bg');
   show('scr-end');
-
+ 
   const rep = Math.round(G.rep);
   const total = G.usage.mem + G.usage.sea + G.usage.res || 1;
-
+ 
   // Rating
   let rating, score;
   if (rep >= 85) { rating = '⭐⭐⭐⭐⭐'; score = 'Master Director — Owl Town trusts you completely.'; }
@@ -2019,19 +2293,19 @@ function endGame() {
   else if (rep >= 55) { rating = '⭐⭐⭐'; score = 'Capable Director — good instincts, room to sharpen.'; }
   else if (rep >= 40) { rating = '⭐⭐'; score = 'Struggling Director — the town has doubts.'; }
   else { rating = '⭐'; score = 'The bureau needs serious work.'; }
-
+ 
   document.getElementById('end-rating').textContent = rating;
   document.getElementById('end-score').innerHTML = `Town Trust: <b>${rep}</b> / 100 — ${score}`;
   document.getElementById('e-mem').textContent = G.usage.mem;
   document.getElementById('e-sea').textContent = G.usage.sea;
   document.getElementById('e-res').textContent = G.usage.res;
-
+ 
   const memPct = Math.round(G.usage.mem / total * 100);
   const seaPct = Math.round(G.usage.sea / total * 100);
   const resPct = Math.round(G.usage.res / total * 100);
-
+ 
   let report = '';
-
+ 
   if (G.usage.mem / total > 0.65) {
     report += `<p>You relied heavily on <b>Memory Owl (${memPct}% of assignments)</b>. She's free and instant — but she's blind to anything recent. Every request stamped "just arrived" or "this week" is outside her knowledge entirely. Her confident answers on those were wrong.</p>`;
   } else if (G.usage.res / total > 0.6) {
@@ -2041,7 +2315,7 @@ function endGame() {
   } else {
     report += `<p>You spread assignments across all three owls — a balanced approach. The key is whether each assignment matched the nature of the request. Did you notice the timestamps? Did you watch Search Owl's source quality before choosing?</p>`;
   }
-
+ 
   if (rep >= 72) {
     report += `<p>Your high trust score suggests you read the signals well — timestamps, question complexity, the type of information being asked for. You saved Research Owl for the genuine investigations and didn't waste her on simple questions.</p>`;
   } else if (rep >= 50) {
@@ -2049,17 +2323,17 @@ function endGame() {
   } else {
     report += `<p>Many mismatches. Play again and pay close attention to the timestamps on each slip — they're the strongest signal. And when Search Owl shows sources, read the badges before you commit.</p>`;
   }
-
+ 
   report += `<p><b>The principle underneath the game:</b> fast isn't always correct, current isn't always trustworthy, thorough isn't always necessary. The right retrieval depends on what kind of information the question actually needs.</p>`;
-
+ 
   document.getElementById('end-report').innerHTML = `<h3>🦉 Director's Report</h3>${report}`;
 }
-
+ 
 // ══════════════════════════════════════════════════════════════
 // UTILS
 // ══════════════════════════════════════════════════════════════
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-
+ 
 // ══════════════════════════════════════════════════════════════
 // BOOT
 // ══════════════════════════════════════════════════════════════
